@@ -42,7 +42,7 @@ A was chosen because most resumes are text PDFs. B is a Task 2 experiment on sca
 | Extraction and answers | Qwen3.5-4B Q4_K_M (2.7 GB) | Already on disk; thinking off |
 | Smaller option | Qwen3.5-0.8B Q4_K_M (0.5 GB) | Already on disk; used if 4B is too slow on CPU |
 | Embeddings | Qwen3-Embedding-0.6B Q8_0 (about 0.6 GB) | Runs on CPU |
-| OCR | RapidOCR on ONNX Runtime, PP-OCRv5 | CPU, no Paddle install |
+| OCR | RapidOCR on ONNX Runtime, PP-OCRv6 small | CPU, bundled with the package, works offline |
 
 These are starting points. The LLM is confirmed by measuring 4B against 0.8B on our labels.
 Licenses are checked on the official model cards before submission.
@@ -77,6 +77,8 @@ The choice between text layer and OCR is made **per page**, since one PDF can mi
   count as visible because its quality is unknown.
 - JPG/PNG files are one page, number 1. Photo rotation metadata is applied first.
 - Text blocks and OCR boxes both go through one reading-order function that detects columns.
+- A column must span at least 20% of the page, so right-aligned dates stay on their row. Known limit:
+  a narrower sidebar is read row by row. Measured on the dataset before changing it.
 - Page text is saved in `.store/`, keyed by file hash, so later commands reuse it.
 
 ### 2. Extract: page text to JSON

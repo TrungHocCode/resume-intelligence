@@ -290,3 +290,18 @@ def test_shared_section_gap_keeps_columns_whole():
         *[f"Left {i + 1}" for i in range(6)],
         *[f"Right {i + 1}" for i in range(6)],
     ]
+
+
+def test_long_trailing_spaces_do_not_split_words(tmp_path):
+    left = [f"Left column entry with number {i}" for i in range(6)]
+    right = [f"Right entry number {i}" for i in range(6)]
+    doc = fitz.open()
+    page = doc.new_page(width=595, height=842)
+    for i in range(6):
+        page.insert_text((50, 100 + i * 15), left[i] + " " * 45, fontsize=10)
+        page.insert_text((250, 100 + i * 15), right[i], fontsize=10)
+    path = tmp_path / "spaces.pdf"
+    doc.save(path)
+    doc.close()
+
+    assert load_document(path, tmp_path / "store")[0].text.splitlines() == left + right

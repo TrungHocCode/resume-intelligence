@@ -33,6 +33,7 @@ class LoadError(Exception):
 
 
 _OCR_ENGINE = None
+_SPACES = {9, 10, 13, 32, 160}
 
 
 def ocr_boxes(image: Image.Image) -> list[Box]:
@@ -193,7 +194,11 @@ def _pdf_line_boxes(page: fitz.Page) -> list[Box]:
     for span in page.get_texttrace():
         if span.get("type") == 3:
             continue
-        for codepoint, _glyph, _origin, bbox in span.get("chars", ()):
+        span_chars = list(span.get("chars", ()))
+        # Trailing padding can overlap the next column; keep one space for a following span.
+        while len(span_chars) > 1 and all(c[0] in _SPACES for c in span_chars[-2:]):
+            span_chars.pop()
+        for codepoint, _glyph, _origin, bbox in span_chars:
             if codepoint <= 0 or codepoint > 0x10FFFF:
                 continue
             char = chr(codepoint)

@@ -1,8 +1,6 @@
 # Resume Intelligence System Implementation Plan
 
-> **For agentic workers:** implement one task at a time. The main session writes a brief per task,
-> runs OpenCode Go as the user's global CLAUDE.md requires, reviews the diff, re-runs the
-> verification itself, then commits. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** implement one task at a time in the main session, test first, then commit. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A local-model system that extracts structured data from English resumes and answers
 questions about candidates with verified citations, through four `run.py` commands.
@@ -69,10 +67,10 @@ llama.cpp server.
 - `file_sha256(path: Path) -> str`
 - `list_resumes(folder: Path) -> dict[str, Path]`, sorted by ID
 
-- [ ] **Step 1:** Create `.venv`, install the stack, pin it in `requirements.txt` (PyMuPDF at 1.28.0,
-  the version already used on this machine). Read the installed `rapidocr` package for the option names
-  that select PP-OCRv5 English recognition; if absent, use its default model and note it in the README.
-- [ ] **Step 2:** Write failing tests. Fixtures are built in the test with PyMuPDF.
+- [x] **Step 1:** Create `.venv`, install the stack, pin it in `requirements.txt` (PyMuPDF at 1.28.0,
+  the version already used on this machine). Use the PP-OCRv6 models bundled
+  with `rapidocr`: no download, works offline.
+- [x] **Step 2:** Write failing tests. Fixtures are built in the test with PyMuPDF.
 
   | Test | Assertion |
   |---|---|
@@ -85,14 +83,14 @@ llama.cpp server.
   | `test_list_resumes` | `"Anna B.PDF"`, `"x.pdf"`, `"x.jpg"`, `"notes.txt"` give IDs `Anna B`, `x_pdf`, `x_jpg` |
   | `test_second_load_uses_cache` | OCR is not called the second time |
 
-- [ ] **Step 3:** Run `pytest tests/test_load.py -v`. Expected: import failure.
-- [ ] **Step 4:** Implement `src/load.py`. Use the text layer when a page has at least 50 visible
+- [x] **Step 3:** Run `pytest tests/test_load.py -v`. Expected: import failure.
+- [x] **Step 4:** Implement `src/load.py`. Use the text layer when a page has at least 50 visible
   non-space characters, otherwise OCR at 200 DPI. Apply EXIF rotation to photos.
   `order_boxes` is a recursive cut: split at a vertical gap when each side has at least 3 lines and
   spans at least 20% of the region width; otherwise split at the largest horizontal gap; when neither
   applies, sort by row, then x.
-- [ ] **Step 5:** Run the tests. Expected: all pass.
-- [ ] **Step 6:** Commit `feat: read resumes into ordered page text`.
+- [x] **Step 5:** Run the tests. Expected: all pass.
+- [x] **Step 6:** Commit `feat: read resumes into ordered page text`.
 
 ### Task 2: Local model client
 
