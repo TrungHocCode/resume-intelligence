@@ -1,0 +1,9 @@
+*
+!run.py
+!requirements.txt
+!pytest.ini
+!resume.schema.json
+!job_description.md
+!src/**
+!tests/**
+**/__pycache__

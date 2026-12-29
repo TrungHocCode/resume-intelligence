@@ -251,14 +251,18 @@ like these in Task 7.
 
 **Files:** Create `Dockerfile`, `.dockerignore`, `README.md`
 
-- [ ] **Step 1:** Write the Dockerfile from `ghcr.io/ggml-org/llama.cpp:server`, pinned by the digest
+- [x] **Step 1:** Write the Dockerfile from `ghcr.io/ggml-org/llama.cpp:server`, pinned by the digest
   current on build day, with build argument `BASE_IMAGE` for the CUDA variant. Install Python
   requirements, download models and OCR files at build time, and set `LLAMA_SERVER` and `MODEL_DIR`.
   Check that this image's `llama-server` accepts the Task 2 flags, since it differs from the local build.
-- [ ] **Step 2:** Write README setup and run commands, mounting input, output and a `.store` volume.
-- [ ] **Step 3:** Check free space on C:, then build and run `extract`, `index` and `ask` with
+- [x] **Step 2:** Write README setup and run commands, mounting input, output and a `.store` volume.
+- [x] **Step 3:** Check free space on C:, then build and run `extract`, `index` and `ask` with
   `--network none` and no GPU. Expected: all succeed, proving nothing downloads at run time.
-- [ ] **Step 4:** Commit `build: package the system in Docker`.
+- [x] **Step 4:** Commit `build: package the system in Docker`.
+
+**Result:** all three commands, the 71 regular tests and the real-model test pass in the image with
+`--network none` on CPU. The image runs Python 3.14 (local tests use 3.11). The CUDA base image was
+not tested. The README says so.
 
 ### Task 7: Dataset and labels
 
