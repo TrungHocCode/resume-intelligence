@@ -294,7 +294,7 @@ def test_shared_section_gap_keeps_columns_whole():
 
 def test_long_trailing_spaces_do_not_split_words(tmp_path):
     left = [f"Left column entry with number {i}" for i in range(6)]
-    right = [f"Right entry number {i}" for i in range(6)]
+    right = [f"Right column entry with number {i}" for i in range(6)]
     doc = fitz.open()
     page = doc.new_page(width=595, height=842)
     for i in range(6):
