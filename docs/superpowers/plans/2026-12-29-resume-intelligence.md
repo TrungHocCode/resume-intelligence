@@ -224,7 +224,7 @@ Do this before the Task 9 baseline.
 
 **Files:** Modify `src/answer.py`, `tests/test_answer.py`
 
-- [ ] **Step 1:** Write failing tests with a fake `LLM`:
+- [x] **Step 1:** Write failing tests with a fake `LLM`:
 
   | Test | Assertion |
   |---|---|
@@ -233,11 +233,19 @@ Do this before the Task 9 baseline.
   | `test_named_resumes_too_long_use_chunks` | over budget, the prompt holds their top chunks and stays under budget |
   | `test_no_name_still_uses_chunks` | a question without a name sends the top chunks as before |
 
-- [ ] **Step 2:** Run them. Expected: failure.
-- [ ] **Step 3:** Implement with `Index.named_in` and `Index.pages`. `Index.search` does not change, so
+- [x] **Step 2:** Run them. Expected: failure.
+- [x] **Step 3:** Implement with `Index.named_in` and `Index.pages`. `Index.search` does not change, so
   Recall@K and MRR still measure the search itself.
-- [ ] **Step 4:** Run all tests, then ask one real question about a named candidate.
-- [ ] **Step 5:** Commit `feat: read the whole resume of a named candidate`.
+- [x] **Step 4:** Run all tests, then ask one real question about a named candidate.
+- [x] **Step 5:** Commit `feat: read the whole resume of a named candidate`.
+
+"Fits" means at most half of the free context, so other candidates' profiles keep their room.
+
+**Manual check:** on a normal two-page resume the top 5 chunks already cover everything, so answers
+barely change. On a four-page resume (12 chunks), one of five answers improved and none got worse.
+Still wrong either way: "What was Elena's first job?" picks a later job, a date-ordering mistake by the
+model. Also seen: a citation for a same-named person who does not match the question. Label questions
+like these in Task 7.
 
 ### Task 6: Docker
 

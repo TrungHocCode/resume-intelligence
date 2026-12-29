@@ -203,3 +203,61 @@ def test_profile_quote_is_traced_to_the_resume_line(hana, llm, quote, expected):
 def test_quote_missing_from_profile_or_resume_is_dropped(hana, llm, quote):
     llm.replies = [reply("yes", True, ("hana", quote))]
     assert answer_question("1", "x", hana, llm)["answerable"] is False
+
+
+@pytest.fixture
+def long_index(make_index):
+    """Two long resumes; the last page never ranks in the top chunks for "Spark"."""
+    def person(name, fact, words):
+        return name, ["Spark pipelines " * (words // 2), "Spark again", fact]
+
+    def make(words):
+        return make_index({
+            "maya": person("Maya Lindqvist", "Hobby: zymurgy", words),
+            "omar": person("Omar Haddad", "Hobby: falconry", words),
+            "hana": person("Hana Kobayashi", "Hobby: origami", words),
+        })
+    return make
+
+
+def ask_one(question, index, llm):
+    llm.replies = [reply()]
+    answer_question("1", question, index, llm)
+    return llm.prompts[-1]
+
+
+def test_named_candidate_sends_whole_resume(long_index, llm):
+    index = long_index(1000)
+    question = "Does Maya use Spark?"
+    assert not any("zymurgy" in c.text for c in index.search(question, 5, llm))
+    prompt = ask_one(question, index, llm)
+    assert "[maya, page 3]\nHobby: zymurgy" in prompt
+    assert "falconry" not in prompt and "[omar] Omar Haddad" in prompt
+
+
+def test_two_named_candidates_send_both_resumes(long_index, llm):
+    prompt = ask_one("Who uses Spark more, Maya or Omar?", long_index(1000), llm)
+    assert "[maya, page 3]\nHobby: zymurgy" in prompt
+    assert "[omar, page 3]\nHobby: falconry" in prompt
+    assert "origami" not in prompt
+
+
+def test_named_resumes_too_long_use_chunks(long_index, llm):
+    prompt = ask_one("Who uses Spark more, Maya or Omar?", long_index(3000), llm)
+    assert "zymurgy" not in prompt
+    assert "[maya, page 1]" in prompt and "[omar, page 1]" in prompt
+    assert "[hana] Hana Kobayashi" in prompt
+    assert llm.count_tokens(prompt) < llm.ctx_size
+
+
+def test_no_name_still_uses_chunks(long_index, llm):
+    index = long_index(1000)
+    prompt = ask_one("Who uses Spark?", index, llm)
+    assert prompt.count(", page ") == 5
+    assert "zymurgy" not in prompt
+
+
+def test_fuzzy_quote_never_cuts_a_word():
+    page = pages("dashboard built with React\nCERTIFICATIONS\nCertified Kubernetes Administrator, 2023")
+    _, quote = find_quote("xct CERTIFICATIONS Certified Kubernetes Administratr", page)
+    assert quote == "React CERTIFICATIONS Certified Kubernetes Administrator"

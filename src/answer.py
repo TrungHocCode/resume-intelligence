@@ -9,7 +9,7 @@ from pathlib import Path
 
 from rapidfuzz import fuzz
 
-from src.index import Index
+from src.index import Chunk, Index
 from src.llm import LLM, LLMError
 from src.load import Page
 
@@ -88,7 +88,12 @@ def find_quote(quote: str, pages: list[Page]) -> tuple[int, str] | None:
             continue
         found = fuzz.partial_ratio_alignment(wanted, _lower(text), score_cutoff=FUZZY_SCORE)
         if found and (best is None or found.score > best[0]):
-            best = found.score, number, text[found.dest_start:found.dest_end].strip()
+            start, end = found.dest_start, found.dest_end
+            while start > 0 and text[start - 1].isalnum() and text[start].isalnum():
+                start -= 1
+            while end < len(text) and text[end - 1].isalnum() and text[end].isalnum():
+                end += 1
+            best = found.score, number, text[start:end].strip()
     return best[1:] if best else None
 
 
@@ -168,6 +173,19 @@ def _fit_profiles(index: Index, first: list[str], budget: int, llm: LLM) -> str:
     return "\n".join(profile for rid, profile in profiles.items() if rid in kept)
 
 
+def _excerpts(question: str, top: list[Chunk], index: Index, llm: LLM) -> str:
+    """The whole resume of every named candidate if they fit, otherwise the top chunks."""
+    whole = "\n\n".join(
+        f"[{resume_id}, page {page.number}]\n{page.text}"
+        for resume_id in index.named_in(question)
+        for page in index.pages[resume_id] if page.text.strip()
+    )
+    # Half of the free context, so the profiles of the other candidates still fit.
+    if whole and llm.count_tokens(whole) <= (llm.ctx_size - ANSWER_TOKENS - PROMPT_TOKENS) // 2:
+        return whole
+    return "\n\n".join(f"[{c.resume_id}, page {c.page}]\n{c.text}" for c in top)
+
+
 def _refuse(id: object) -> dict:
     return {"id": id, "answer": REFUSAL, "citations": [], "answerable": False}
 
@@ -175,8 +193,7 @@ def _refuse(id: object) -> dict:
 def answer_question(id: object, question: str, index: Index, llm: LLM, job: str = "") -> dict:
     ranked = index.rank(question, llm)
     top = index.pick(question, ranked, TOP_K)
-    excerpts = "\n\n".join(f"[{c.resume_id}, page {c.page}]\n{c.text}" for c in top)
-    tail = f"Excerpts:\n{excerpts}\n\n"
+    tail = f"Excerpts:\n{_excerpts(question, top, index, llm)}\n\n"
     if job and JOB_WORDS.search(question):
         tail += f"Job description:\n{job}\n\n"
     tail += f"{_same_name_note(question, index)}Question: {question}"
