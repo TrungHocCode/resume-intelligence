@@ -4,3 +4,5 @@ __pycache__/
 .store/
 models/
 *.gguf
+data/output/
+data/answers.jsonl

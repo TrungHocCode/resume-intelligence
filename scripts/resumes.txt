@@ -1,0 +1,546 @@
+=== resume_01 | single | pdf | Calibri
+# Nguyễn Minh Anh
+= Backend Developer
+~ minhanh.nguyen@example.com | +84 90 000 01 23 | Da Nang, Vietnam
+## Summary
+Backend developer who enjoys clean APIs and boring, reliable systems. Looking for a product team in Southeast Asia.
+## Work Experience
+@ Backend Developer, Sao Mai Commerce | 03/2022 – Present
+- Build order and payment services in Python (FastAPI) and PostgreSQL for 1.2 million monthly shoppers.
+- Moved nightly stock sync to RabbitMQ and cut its run time from 3 hours to 25 minutes.
+- Mentor two junior developers and run the weekly code review session.
+@ Junior Software Developer, Bluewave Studio | 07/2019 – 02/2022
+- Wrote REST APIs in Django for travel booking clients.
+- Added automated tests to a legacy code base, raising coverage from 12% to 68%.
+## Education
+@ Danang Institute of Technology, BSc in Computer Science | 2015 – 2019
+GPA 3.5/4.0
+## Skills
+Languages: Python, SQL, JavaScript
+Tools: FastAPI, Django, PostgreSQL, RabbitMQ, Docker, Git
+## Projects
+@ BusBuddy | 2021
+Mobile-friendly bus timetable for Da Nang. Built with Django and Leaflet.
+## Certifications
+AWS Certified Developer – Associate, Amazon Web Services, 2023
+=== resume_02 | two | pdf | Segoe UI
+# Ben Okafor
+= Full Stack Developer
+~ ben.okafor@example.com
+~ (312) 555-0148 · Chicago, IL
+## Experience
+@ Larkspur Health | Jun 2020 - Present
+Senior Full Stack Developer
+- Own the patient portal built with React, TypeScript and Node.js.
+- Cut page load from 4.1 s to 1.3 s.
+- Introduced feature flags for safer releases.
+@ Pine & Parcel | Aug 2017 - May 2020
+Web Developer
+- Built the online store on Ruby on Rails.
+- Integrated Stripe payments and a returns workflow.
+@ Freelance | 2015 - 2017
+Web Developer
+- Delivered 14 small business websites.
+## > Skills
+- React
+- TypeScript
+- Node.js
+- Ruby on Rails
+- MySQL
+- GraphQL
+- AWS Lambda
+## > Education
+@ Lakefront College | 2015
+B.A. in Graphic Design
+## > Projects
+Recipe Radar
+Browser extension that turns recipe pages into shopping lists. 8,000 weekly users. TypeScript.
+## > Volunteering
+Code Club tutor, Pilsen Library, 2018 - 2020
+=== resume_03 | narrow | pdf | Arial
+# Clara Voss
+= Product Designer
+## Profile
+Designer with nine years in consumer and health apps. I care about plain language, research and accessible interfaces.
+## Employment
+@ Lead Product Designer, Heliotrope Apps, Berlin | April 2021 to present
+- Lead a team of five designers and one researcher.
+- Set up a design system used by eleven product teams.
+- Ran 60 usability sessions for the medication reminder app.
+@ Product Designer, Nordlicht Media, Hamburg | January 2017 to March 2021
+- Redesigned the subscription flow, lifting sign-ups by 18%.
+- Prototyped the audio player in Figma and Framer.
+@ Junior Designer, Studio Kranich, Hamburg | September 2015 to December 2016
+- Produced icons, layouts and print material for museums.
+## Education
+@ Master of Arts, Interaction Design, Hamburg School of Design | 2013 to 2015
+@ Bachelor of Arts, Visual Communication, Bremen Arts University | 2010 to 2013
+## > Contact
+clara.voss@example.com
++49 30 5550 0176
+Berlin
+## > Skills
+- Figma
+- Framer
+- User research
+- Prototyping
+- Design systems
+- HTML
+- CSS
+## > Languages
+German
+English
+## > Awards
+UX Nord Prize 2022
+=== resume_04 | single | pdf | Times New Roman
+# Daniel Reyes
+= Engineering Manager
+~ Austin, Texas | 512-555-0119 | daniel.reyes@example.com
+## Professional Summary
+Engineering manager with sixteen years in software, the last eight leading teams that build logistics and payment platforms. Known for calm incident handling and for growing senior engineers.
+## Professional Experience
+@ Freightline Digital, Senior Engineering Manager | Feb 2019 – Present
+- Manage 24 engineers in four teams responsible for shipment tracking and carrier billing.
+- Led the move from a single Java application to 30 services on Kubernetes, finished two months early.
+- Reduced serious incidents from nine per quarter to two by introducing blameless reviews and on-call training.
+- Hired 15 engineers and promoted six into senior roles.
+- Own a yearly budget of 4.2 million dollars.
+@ Copperfield Payments, Engineering Manager | Sep 2016 – Jan 2019
+- Led ten engineers who built the merchant settlement platform in Java and Kafka.
+- Passed the first PCI DSS audit without major findings.
+- Started a rotation that let engineers spend one week per quarter with customer support.
+@ Copperfield Payments, Staff Software Engineer | Mar 2013 – Aug 2016
+- Designed the fraud scoring pipeline that handled 900 transactions per second.
+- Wrote the company style guide for service APIs.
+- Mentored four engineers on distributed systems.
+---
+@ Mesa Software, Senior Software Engineer | Jul 2010 – Feb 2013
+- Built inventory software for hardware stores in Java and Oracle.
+- Replaced manual releases with a Jenkins pipeline.
+- Trained customer teams at 20 locations.
+@ Mesa Software, Software Engineer | Jun 2008 – Jun 2010
+- Maintained reports and invoices for 300 customers.
+- Fixed a rounding defect that had affected tax reports for years.
+## Education
+@ Texas Plains University, M.S. in Computer Engineering | 2008
+@ Rio Verde College, B.S. in Mathematics | 2006
+## Technical Skills
+Java, Kafka, Kubernetes, Oracle, PostgreSQL, Jenkins, Terraform, System design
+## Certifications
+Certified ScrumMaster, Scrum Alliance, 2017
+Certified Kubernetes Administrator, Cloud Native Computing Foundation, 2020
+## Talks
+"What On-Call Taught Us", Austin DevDays, 2021
+"Small Teams, Big Migrations", Texas Cloud Summit, 2022
+---
+## Selected Projects
+@ Harbor | 2020
+Internal tool that shows the health of every service on one page. Built with Go and PostgreSQL.
+@ Ledgerlite | 2015
+Open source double-entry bookkeeping library for Java. Used by 40 companies.
+## Community
+Board member, Austin Youth Robotics, 2018 – Present
+Coach for the regional robotics final, 2023
+## Interests
+Trail running, bread baking and restoring old radios.
+=== resume_05 | timeline | pdf | Georgia
+# Emi Tanaka
+= Data Scientist
+~ emi.tanaka@example.com ~ +81 3 5550 0164 ~ Osaka
+## Experience
+@ Data Scientist, Kitsune Mobility | 2021.04 - present
+- Forecast bike demand for 900 stations with gradient boosting models.
+- Built the A/B testing toolkit used by three product teams.
+@ Data Analyst, Hoshi Retail | 2018.04 - 2021.03
+- Automated weekly sales reports in R and SQL.
+- Found a pricing error that recovered 40 million yen.
+@ Research Intern, Kansai Weather Lab | 2017.06 - 2017.09
+- Cleaned ten years of rainfall sensor data.
+## Education
+@ M.Sc. Statistics, Osaka Bay University | 2016 - 2018
+@ B.Sc. Physics, Osaka Bay University | 2012 - 2016
+## Skills
+* Python, R, SQL, scikit-learn, LightGBM, Airflow, Tableau
+## Publications
+"Demand Forecasting for Shared Bikes", Urban Data Workshop, 2022
+=== resume_06 | plain | pdf | Verdana
+# Farah Aziz
+= DevOps Engineer
+~ Kuala Lumpur, Malaysia - farah.aziz@example.com
+## Career History
+@ Senior DevOps Engineer | Nov 2021 - Now
+Tembaga Cloud
+- Runs 14 Kubernetes clusters on AWS for banking customers.
+- Cut cloud spending by 31% with autoscaling and spot instances.
+- Leads the on-call group of six engineers.
+@ Systems Engineer | Jan 2018 - Oct 2021
+Pelita Telecom
+- Automated server setup with Ansible for 600 machines.
+- Set up monitoring with Prometheus and Grafana.
+## Technical Skills
+| Cloud | AWS, Azure
+| Containers | Docker, Kubernetes, Helm
+| Automation | Terraform, Ansible, GitHub Actions
+| Languages | Go, Bash, Python
+## Certificates
+AWS Certified Solutions Architect – Professional (2022)
+Certified Kubernetes Administrator (2021)
+HashiCorp Certified: Terraform Associate (2020)
+## Academic Background
+@ Bachelor of Engineering (Electronics), Universiti Seri Melur | 2013 - 2017
+=== resume_07 | band | pdf | Trebuchet MS
+# Grace Lindholm
+= Computer Science Student
+~ grace.lindholm@example.com | +46 8 5550 0131 | Uppsala
+## About Me
+Third-year student looking for a summer internship in machine learning or data engineering for 2027.
+## Education
+@ Uppsala Technical University | Aug 2024 - Jun 2027 (expected)
+BSc Computer Science
+Relevant courses: Algorithms, Databases, Machine Learning, Statistics
+## Projects
+@ Birdsong Finder | 2026
+Classifies 40 bird species from short phone recordings. PyTorch, librosa, FastAPI.
+@ Lecture Map | 2025
+Shows free seats in campus libraries. React, Firebase.
+@ Tiny Compiler | 2025
+Course project that compiles a small language to WebAssembly. Rust.
+## Skills
+* Python, PyTorch, Rust, React, SQL, Git, Linux
+## Activities
+Treasurer, Women in Computing Uppsala
+Teaching assistant is planned for spring 2027
+=== resume_08 | right | pdf | Calibri
+# Ivan Petrov
+= QA Automation Engineer
+~ ivan.petrov@example.com / +359 2 555 0187 / Sofia, Bulgaria
+## Work History
+@ QA Automation Engineer, Balkan Games | 05.2020 - present
+- Wrote 1,400 automated tests in Java and Selenium for a mobile game shop.
+- Reduced regression testing from five days to six hours.
+- Set up test runs in Jenkins and Docker.
+@ Manual Tester, Rila Software | 02.2017 - 04.2020
+- Tested banking apps on 30 Android and iOS devices.
+- Wrote bug reports and test plans in English and Bulgarian.
+@ Technical Support Agent, Vitosha Telecom | 09.2015 - 01.2017
+- Solved around 40 customer tickets a day.
+## Personal Projects
+@ PixelDiff
+Compares app screenshots and marks visual changes. Python and OpenCV.
+## > Skills
+Java
+Selenium
+Appium
+JUnit
+Jenkins
+Docker
+Python
+## > Education
+BSc Informatics
+Plovdiv Lakes University
+2011 - 2015
+## > Certifications
+ISTQB Certified Tester Foundation Level
+2018
+=== resume_09 | plain | scan | Times New Roman
+# TRAN THU HA
+= Data Engineer
+~ Hanoi, Vietnam
+~ Phone: +84 91 000 04 56 Email: ha.tran@example.com
+## Objective
+To join a data platform team where I can grow into a lead role.
+## Experience
+@ Data Engineer, Lotus Bank Technology | 08/2020 - Present
+- Built streaming pipelines with Kafka and Spark for card transactions.
+- Designed a data warehouse on BigQuery with 220 tables.
+- Wrote data quality checks that catch late files within ten minutes.
+@ Business Intelligence Developer, Red River Insurance | 06/2017 - 07/2020
+- Developed 45 Power BI dashboards for branch managers.
+- Tuned slow SQL Server queries.
+## Education
+@ Hanoi College of Engineering | 2013 - 2017
+Bachelor of Information Systems
+## Skills
+Python, SQL, Scala, Spark, Kafka, Airflow, BigQuery, Power BI, SQL Server
+## Certifications
+Google Cloud Professional Data Engineer - 2022
+IELTS 7.0 - 2016
+=== resume_10 | two | scan | Arial
+# Jonas Weber
+= Embedded Software Engineer
+~ jonas.weber@example.com, +49 89 5550 0122, Munich
+## Employment
+@ Alpenblick Automotive | 10/2018 - today
+Embedded Software Engineer
+- Develops brake control software in C and C++.
+- Writes tests to the ISO 26262 safety standard.
+- Speaker for the internal C++ guild.
+@ Isar Robotics | 04/2015 - 09/2018
+Firmware Developer
+- Programmed motor controllers for warehouse robots.
+- Brought up new circuit boards with FreeRTOS.
+## Projects
+OpenBeehive
+Solar-powered sensor that tracks beehive weight and temperature. C, LoRa.
+## > Education
+@ Bavarian Technical College | 2009 - 2015
+Dipl.-Ing. Electrical Engineering
+## > Skills
+- C
+- C++
+- Python
+- FreeRTOS
+- CAN bus
+- MATLAB
+## > Certifications
+@ Functional Safety Engineer (TÜV) | 2019
+## > Languages
+German, English, basic Italian
+=== resume_11 | single | scan | Calibri
+# Karim Haddad
+= Senior Project Manager
+~ Dubai, UAE | karim.haddad@example.com | +971 4 555 0193
+## Career Summary
+Project manager for construction and software programmes worth up to 60 million dollars. Fluent in Arabic, English and French.
+## Professional Background
+@ Dune Systems, Senior Project Manager | May 2017 – Present
+- Deliver smart building software for airports and hospitals.
+- Lead cross-functional teams of up to 35 people in three countries.
+- Introduced a risk register that reduced late deliveries by a quarter.
+- Report progress to the steering committee every month.
+@ Cedar Build, Project Manager | January 2012 – April 2017
+- Managed the construction of two shopping centres and a school.
+- Negotiated contracts with 40 suppliers.
+- Kept every site free of serious accidents for five years.
+@ Cedar Build, Site Engineer | July 2008 – December 2011
+- Supervised concrete works and daily safety checks.
+- Prepared cost reports for the head office in Beirut.
+---
+## Qualifications
+@ MBA, Gulf Business School | 2014 – 2016
+@ Bachelor of Civil Engineering, Cedars Polytechnic | 2003 – 2008
+## Licences and Certificates
+Project Management Professional (PMP), Project Management Institute, 2013
+PRINCE2 Practitioner, 2015
+## Key Skills
+Risk management, Budgeting, Contract negotiation, Jira, MS Project, Scrum
+## References
+Rana Khoury, Dune Systems, rana.khoury@example.com
+=== resume_12 | band | scan | Segoe UI
+# Lena Fischer
+= UX Researcher
+~ lena.fischer@example.com | +43 1 5550 0158 | Vienna
+## Experience
+@ UX Researcher at Donau Rail | Mar 2020 - Present
+- Interviewed 200 train passengers about ticket machines.
+- Turned findings into a redesign that halved failed purchases.
+@ Research Assistant at Vienna Behaviour Lab | Oct 2017 - Feb 2020
+- Ran eye-tracking studies with 150 participants.
+- Analysed survey data in SPSS and R.
+## Education
+@ Danube University College | 2015 - 2017
+MSc Cognitive Psychology
+@ Danube University College | 2012 - 2015
+BSc Psychology
+## Skills
+* Interviews, Usability testing, Eye tracking, Survey design, R, SPSS, Figma
+=== resume_13 | plain | scan | Georgia
+# Marco Bianchi
+= Head Chef
+~ 12 Harbour Lane, Leeds
+~ 07700 900162
+## Employment History
+@ The Copper Kettle, Leeds | 2016 - Present
+Head Chef
+- Runs a kitchen of 12 cooks serving 180 covers a night.
+- Won a regional dining award in 2021.
+- Keeps food cost under 28%.
+@ Trattoria Fontana, York | 2010 - 2016
+Sous Chef
+- Planned seasonal menus and trained apprentices.
+@ Hotel Belvedere, Rimini | 2006 - 2010
+Commis Chef
+## Education
+@ Rimini Hotel School | 2003 - 2006
+Diploma in Culinary Arts
+## Certificates
+Level 3 Award in Food Safety, 2017
+First Aid at Work, 2022
+## Skills
+Menu planning, Stock control, Team leadership, Pastry
+=== resume_14 | narrow | scan | Arial
+# Nadia Rahman
+= Machine Learning Engineer
+## Experience
+@ Machine Learning Engineer, Monsoon AI | Sept 2021 - Present
+- Trains speech recognition models for Bangla and English.
+- Serves models with ONNX Runtime at 40 ms per request.
+- Built a labeling tool used by 25 annotators.
+@ Software Engineer, Padma Pay | July 2018 - Aug 2021
+- Developed payment APIs in Go.
+- Migrated 80 services from virtual machines to Docker.
+## Projects
+@ BanglaOCR
+Open source text recognition for printed Bangla. PyTorch and OpenCV. 1,900 stars on GitHub.
+@ FloodWatch
+Predicts river levels two days ahead from public data. Python and XGBoost.
+## Education
+@ BSc in Computer Science and Engineering, Dhaka City University | 2014 - 2018
+## > Contact
+nadia.rahman @example.com
++880 2 5550 0109
+Dhaka
+## > Skills
+Python
+PyTorch
+Go
+Docker
+ONNX
+OpenCV
+XGBoost
+## > Languages
+Bangla
+English
+=== resume_15 | single | photo | Arial
+# Oscar Silva
+= Mobile Developer
+~ oscar.silva@example.com | +351 21 555 0170 | Porto, Portugal
+## Experience
+@ Lead Mobile Developer, Azulejo Bank | June 2021 - Present
+- Leads three developers on the Kotlin and Swift banking apps.
+- Raised the store rating from 3.2 to 4.7.
+- Added fingerprint login for 400,000 customers.
+@ Android Developer, Ribeira Labs | March 2017 - May 2021
+- Built a parking app with Kotlin and Google Maps.
+- Published 22 releases without a rollback.
+## Education
+@ University of Douro Valley, BSc Software Engineering | 2013 - 2016
+## Skills
+Kotlin, Swift, Java, Firebase, SQLite, Jetpack Compose, Git
+## Projects
+@ TideTable | 2019
+Offline tide times for surfers. Kotlin, SQLite.
+## Certifications
+Associate Android Developer, Google, 2018
+=== resume_16 | two | png | Calibri
+# Priya Menon
+= Data Analyst
+~ priya.menon@example.com | +91 80 5550 0147 | Bengaluru
+## Experience
+@ Banyan Foods | Jan 2022 - Present
+Data Analyst
+- Tracks sales for 300 stores in Tableau.
+- Built a churn report that saved 2,000 customers.
+@ Mango Mart | Jul 2019 - Dec 2021
+Junior Analyst
+- Cleaned supplier data in Excel and SQL.
+- Trained 15 colleagues on pivot tables.
+## Certifications
+Tableau Desktop Specialist, 2022
+Google Data Analytics Certificate, 2020
+## > Education
+@ Nilgiri College of Commerce | 2016 - 2019
+B.Com Business Analytics
+## > Skills
+- SQL
+- Tableau
+- Excel
+- Python
+- Google Analytics
+## > Projects
+Metro Pulse
+Dashboard of Bengaluru metro delays. Python, Streamlit.
+## > Interests
+Chess, classical dance
+=== resume_17 | plain | photo | Verdana
+# Quinn Harper
+= Cloud Administrator
+~ quinn.harper@example.com
+~ 0491 570 156
+## Work Experience
+@ Cloud Administrator | 2020 - Present
+Wattle Energy, Melbourne
+- Manages Azure accounts for 1,100 staff.
+- Moved 70 file servers to SharePoint.
+@ IT Support Technician | 2016 - 2020
+Kookaburra Schools Trust
+- Supported 24 schools and 3,000 laptops.
+## Education
+@ Diploma of Information Technology | 2015
+Yarra Skills Institute
+## Skills
+Azure, PowerShell, Windows Server, Microsoft 365, Intune, Networking
+## Certifications
+Microsoft Certified: Azure Administrator Associate, 2021
+CompTIA Network+, 2017
+=== resume_18 | single | jpg | Times New Roman
+# Daniel Reyes
+= Accountant
+~ Manila, Philippines | d.reyes.cpa@example.com | +63 2 5550 0125
+## Experience
+@ Senior Accountant, Sampaguita Foods | April 2019 - Present
+- Closes the monthly books for four companies.
+- Prepared the move from paper invoices to SAP.
+@ Audit Associate, Luna & Cruz | November 2015 - March 2019
+- Audited retail and shipping clients.
+- Found unpaid taxes worth 3 million pesos.
+## Education
+@ BS Accountancy, Intramuros University | 2011 - 2015
+## Licenses
+Certified Public Accountant, 2015
+## Skills
+SAP, Excel, QuickBooks, Tax reporting, Auditing
+=== resume_19 | left | png | Segoe UI
+# Sofia Costa
+= Marketing Manager
+## Experience
+@ Marketing Manager, Vento Travel | Feb 2020 - Present
+- Leads a team of four in social media and email campaigns.
+- Grew newsletter readers from 20,000 to 95,000.
+- Manages a yearly budget of 600,000 euros.
+@ Content Specialist, Lisboa Living | May 2016 - Jan 2020
+- Wrote 300 articles about food and neighbourhoods.
+- Started a podcast with 50 episodes.
+## Projects
+@ Slow Trains | 2023
+Photo guide to twelve rail trips in Portugal.
+## > Contact
+sofia.costa@example.com
++351 22 555 0113
+Lisbon
+## > Education
+BA Communication Studies
+Tagus University
+2012 - 2015
+## > Skills
+SEO
+Google Ads
+HubSpot
+Copywriting
+Canva
+=== resume_20 | right | lowjpg | Arial
+# Tom Becker
+= Backend Engineer
+~ tom.becker@example.com | +1 (206) 555-0136 | Seattle
+## Experience
+@ Backend Engineer, Rainfall Maps | 2019 - Present
+- Writes Go services that serve 5,000 map requests per second.
+- Moved the tile store from MySQL to PostgreSQL.
+- Runs the services on Kubernetes and Google Cloud.
+@ Software Developer, Evergreen Tickets | 2016 - 2019
+- Built seat booking in Java and Spring Boot.
+- Added Redis caching before a stadium tour sale.
+## Projects
+@ gotiles
+Small Go library that draws map tiles.
+## > Skills
+Go
+Java
+PostgreSQL
+Redis
+Docker
+Kubernetes
+## > Education
+B.S. Computer Science
+Cascade State University
+2012 - 2016

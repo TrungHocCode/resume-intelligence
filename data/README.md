@@ -1,0 +1,43 @@
+# Dataset
+
+20 fictional resumes in `resumes/`. No real person appears here: names, employers and schools are
+invented and emails use `example.com`. File names are neutral so they do not reveal a name.
+
+| Files | Type | Layouts |
+|---|---|---|
+| `resume_01`–`08` | 8 text PDFs, one with 3 pages | single column (3), two columns, narrow sidebar, right sidebar, timeline, colored header |
+| `resume_09`–`14` | 6 image-only PDFs, one with 2 pages | single column (3), two columns, narrow sidebar, colored header |
+| `resume_15`–`20` | 6 images | single column (3), two columns, dark sidebar, right sidebar at low resolution |
+
+**Origin:** the texts were written with AI help (Claude) in [scripts/resumes.txt](../scripts/resumes.txt),
+and [scripts/make_resumes.py](../scripts/make_resumes.py) prints them with a browser. The scans and
+photos are **simulated** (tilt, blur, noise, shadow, perspective, JPEG). None was printed and scanned yet.
+
+**On purpose:** two people named Daniel Reyes, a missing phone and a missing email, a student without a
+job, a referee's email, a name with Vietnamese accents, an email broken over two lines, and many date styles.
+
+## Labels
+
+- `labels/ie_gold.json`: fields of 15 resumes. 11 are `dev`; 4 are `test`, to be scored only at the end.
+- `labels/qa_gold.jsonl`: 44 questions: 20 single-candidate, 11 multi-candidate, 5 comparison, 2 job-fit
+  and 6 that cannot be answered.
+
+**Status: drafted by Claude from the rendered pages, not yet checked by a person.** Each label has
+`"checked": false` until someone compares it with the resume. `python scripts/label_sheet.py` writes
+`.store/label_check.html`, which shows each resume next to its labels. The system's own output was
+not used. `tests/test_labels.py` checks that every label value is in the resume's text.
+
+### Labeling rules
+
+- Copy text as written, including date style and capitals. Leave out the city after an employer.
+- A single date goes in `end`. "BSc in Physics" is degree `BSc`, field `Physics`.
+- Volunteer and society roles count as experience. Spoken languages, awards and talks are not labeled.
+- `skills` holds only the skills section. A project's `technologies` holds only those named with it.
+- `key_facts` lists what a right answer must contain, with accepted wordings for each fact. For
+  comparison questions this is not enough: an answer can hold both facts and still pick the wrong person.
+- The two job-fit answers depend on `job_description.md` and must be checked again when it changes.
+
+## Limits
+
+One author wrote the resumes, the draft labels and the system, so scores may be better than on
+unknown resumes. Most resumes fill half a page, which is shorter than many real ones.

@@ -269,7 +269,7 @@ not tested. The README says so.
 **Files:** Create `scripts/make_resumes.py`, `data/resumes/*`, `data/README.md`, `labels/*`,
 `tests/test_labels.py`
 
-- [ ] **Step 1:** Generate fictional resumes with PyMuPDF in single-column, multi-column and designed
+- [x] **Step 1:** Generate fictional resumes with PyMuPDF in single-column, multi-column and designed
   layouts, varying section names, date styles, length and missing fields. Emails use `example.com`.
   Scans are rendered pages with slight rotation, blur and noise, saved as image-only PDFs.
 - [ ] **Step 2 (user):** Print and photograph or scan at least 3, and add a few public sample templates
@@ -278,9 +278,15 @@ not tested. The README says so.
 - [ ] **Step 3 (user):** Rewrite `job_description.md`. Label at least 14 resumes (10 `dev`, 4 `test`) and
   about 40 questions (at least 3 unanswerable) by reading the files. Below 20 fails the assignment. Do not copy the system's
   output or the generator's source data.
-- [ ] **Step 4:** `tests/test_labels.py` asserts those counts, that every `resume_id` exists, that cited
+- [x] **Step 4:** `tests/test_labels.py` asserts those counts, that every `resume_id` exists, that cited
   pages exist, and that gold fields validate against the schema.
-- [ ] **Step 5:** Commit `data: add labeled resume dataset`.
+- [x] **Step 5:** Commit `data: add labeled resume dataset`.
+
+**Status:** Claude generated all 20 files and drafted 15 field labels and 44 questions at the user's
+request, by reading the rendered pages. Steps 2 and 3 stay open: real scans or photos, public
+samples, `job_description.md`, and checking every label (`scripts/label_sheet.py`, `"checked"`).
+For Task 8: `eval` prints how many labels are unchecked, and comparison questions need more than
+`key_facts` to be judged. `resume_14` (narrow sidebar scan) is already known to be read badly.
 
 ### Task 8: Eval command
 

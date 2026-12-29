@@ -6,4 +6,9 @@
 !job_description.md
 !src/**
 !tests/**
+!data/**
+!labels/**
+!scripts/**
+data/output
+data/answers.jsonl
 **/__pycache__
