@@ -111,21 +111,21 @@ llama.cpp server.
 | `CHAT_MODEL`, `EMBED_MODEL` | the 4B and embedding filenames above |
 | `CTX_SIZE` | `8192` |
 
-- [ ] **Step 1:** Download the embedding model to `C:\Users\ASUS\.cache\resume-intelligence\models`,
+- [x] **Step 1:** Download the embedding model to `C:\Users\ASUS\.cache\resume-intelligence\models`,
   copy both chat models there from `F:\AI\models`, and set `MODEL_DIR` in a local `.env`. Real
   environment variables override `.env`.
-- [ ] **Step 2:** Write failing tests against a stub HTTP server: valid JSON is returned as a dict;
+- [x] **Step 2:** Write failing tests against a stub HTTP server: valid JSON is returned as a dict;
   truncated JSON is retried once, then raises `LLMError`; a missing model file raises `LLMError` naming
   the path; the server process is gone after the `with` block, including after an exception. Add one
   test marked `model` that does a real chat and checks that "Python developer" embeds closer to
   "software engineer" than to "pastry chef".
-- [ ] **Step 3:** Run `pytest tests/test_llm.py -v`. Expected: failure.
-- [ ] **Step 4:** Implement with `urllib` and `subprocess`. Chat flags: `--parallel 1 --reasoning off
-  --seed 0`, temperature 0. Embedding flags: `--embeddings --pooling last --n-gpu-layers 0`. Choose a
+- [x] **Step 3:** Run `pytest tests/test_llm.py -v`. Expected: failure.
+- [x] **Step 4:** Implement with `urllib` and `subprocess`. Chat: `--parallel 1`; each request sets
+  temperature 0, seed 0 and thinking off. Embeddings: `--embeddings --pooling last --device none`. Choose a
   free port, bind to 127.0.0.1, wait for `/health` up to 180 s, and send server logs to
   `.store/logs/`. Queries get the instruction prefix given on the embedding model card.
-- [ ] **Step 5:** Run the tests, including `-m model`. Expected: all pass.
-- [ ] **Step 6:** Commit `feat: run local chat and embedding models`.
+- [x] **Step 5:** Run the tests, including `-m model`. Expected: all pass.
+- [x] **Step 6:** Commit `feat: run local chat and embedding models`.
 
 ### Task 3: Extract command
 
