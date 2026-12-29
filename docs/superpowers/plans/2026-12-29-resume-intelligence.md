@@ -218,6 +218,27 @@ llama.cpp server.
 **Known weak spot from the manual check:** "Who has experience leading a team?" found one of three
 candidates. Concept questions about everyone need labels in Task 7 and are a candidate for Task 9.
 
+### Task 5b: Whole resume for a named candidate
+
+Do this before the Task 9 baseline.
+
+**Files:** Modify `src/answer.py`, `tests/test_answer.py`
+
+- [ ] **Step 1:** Write failing tests with a fake `LLM`:
+
+  | Test | Assertion |
+  |---|---|
+  | `test_named_candidate_sends_whole_resume` | text outside the top 5 chunks reaches the prompt, with its page number |
+  | `test_two_named_candidates_send_both_resumes` | both full resumes reach the prompt, each under its own `resume_id` |
+  | `test_named_resumes_too_long_use_chunks` | over budget, the prompt holds their top chunks and stays under budget |
+  | `test_no_name_still_uses_chunks` | a question without a name sends the top chunks as before |
+
+- [ ] **Step 2:** Run them. Expected: failure.
+- [ ] **Step 3:** Implement with `Index.named_in` and `Index.pages`. `Index.search` does not change, so
+  Recall@K and MRR still measure the search itself.
+- [ ] **Step 4:** Run all tests, then ask one real question about a named candidate.
+- [ ] **Step 5:** Commit `feat: read the whole resume of a named candidate`.
+
 ### Task 6: Docker
 
 **Files:** Create `Dockerfile`, `.dockerignore`, `README.md`
@@ -243,7 +264,7 @@ candidates. Concept questions about everyone need labels in Task 7 and are a can
   whose license allows it. Target: 8 text PDFs, 6 scanned PDFs, 6 images. Record each origin in
   `data/README.md`.
 - [ ] **Step 3 (user):** Rewrite `job_description.md`. Label at least 14 resumes (10 `dev`, 4 `test`) and
-  at least 20 questions (at least 3 unanswerable) by reading the files. Do not copy the system's
+  about 40 questions (at least 3 unanswerable) by reading the files. Below 20 fails the assignment. Do not copy the system's
   output or the generator's source data.
 - [ ] **Step 4:** `tests/test_labels.py` asserts those counts, that every `resume_id` exists, that cited
   pages exist, and that gold fields validate against the schema.
@@ -284,8 +305,10 @@ candidates. Concept questions about everyone need labels in Task 7 and are a can
 - [ ] **Step 1:** Save the dev baseline. List at least 5 failures with their cause: OCR, reading order,
   extraction, retrieval or answering.
 - [ ] **Step 2:** Name the weakest part with numbers. **Show the user and agree on two experiments** from:
-  4B against 0.8B, section chunks, hybrid keyword and vector search, vision model on scans
-  (`mmproj-F16.gguf` from the same repository).
+  4B against 0.8B, section chunks, name and section prefix on embedded text, reranker, hybrid keyword
+  and vector search, vision model on scans (`mmproj-F16.gguf` from the same repository). Before
+  choosing the reranker, check that a Qwen3-Reranker-0.6B GGUF gives sensible scores in both our local
+  `llama-server` and the Docker one; reports conflict.
 - [ ] **Step 3:** Run each as a single change against the same baseline. Record quality, latency and cost.
   Keep a change only if it helps, and record failures too.
 - [ ] **Step 4:** Commit `exp: <name>` per experiment.

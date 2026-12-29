@@ -121,12 +121,14 @@ Dates stay as written in the resume.
 ### 4. Ask
 
 The model receives two things:
-1. The top chunks for the question.
+1. The top chunks for the question, or the whole resume when the question names a candidate.
 2. A compact profile of every candidate from the extracted JSON (name, titles, skills, education).
    Questions such as "who knows Python?" need all candidates, not just the top chunks.
 
 When the question names one or more candidates, chunk search covers only their resumes. If a name
 matches several resumes, all of them are searched and the answer treats each person separately.
+The model then gets the full page text of the named resumes instead of chunks, so nothing in them is
+missed. If they do not all fit in the context, it gets their top chunks as before.
 
 `job_description.md` is added when the question refers to the job, role or best fit. **(call)**
 
@@ -156,7 +158,7 @@ Input lines need `id` and `question`. The assignment does not define this format
   and 6 images, across single-column, multi-column and designed layouts.
 - At least 14 labeled for extraction: 10 for development and 4 held out. The held-out files are
   scored only at the end, to show whether we tuned too closely to our own data. **(call)**
-- At least 20 questions, including single, multi-candidate, comparison and job-fit questions, and
+- About 40 questions (the assignment requires 20; with 20, one answer moves a score by 5 points), including single, multi-candidate, comparison and job-fit questions, and
   at least 3 unanswerable ones.
 - The candidate makes or checks every label by hand.
 
@@ -179,8 +181,17 @@ validation. Metrics are also split by input type (text, scan, image).
 ## Task 2 experiments
 
 Chosen after the baseline shows the weakest part. One change at a time, same baseline, with quality,
-latency and cost. Candidates: section-based chunks, hybrid keyword and vector search, vision model
-against OCR on scans.
+latency and cost. Candidates:
+
+| Experiment | Reason to try it |
+|---|---|
+| Section-based chunks, 200-word windows when no headings are found | Paragraph grouping was best overall among 36 methods (arXiv 2603.06976) |
+| `Name \| Section` prefix on the embedded text only | A middle chunk does not say whose it is. With strong retrievers, a free section prefix matched an LLM call per chunk (arXiv 2603.23533) |
+| Reranker | Hybrid search plus reranking won on financial documents (arXiv 2604.01733) |
+| Hybrid keyword and vector search | Exact terms such as certificate codes; can hurt when one side is much weaker (arXiv 2610.30612) |
+| Vision model against OCR on scans | Designed layouts |
+
+None of these papers tested resumes, so our own measurements decide. Only the abstracts were read.
 
 ## Tests
 
