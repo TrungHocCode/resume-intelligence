@@ -41,7 +41,7 @@ def ocr_boxes(image: Image.Image) -> list[Box]:
     if _OCR_ENGINE is None:
         from rapidocr import RapidOCR
 
-        _OCR_ENGINE = RapidOCR()
+        _OCR_ENGINE = RapidOCR(params={"Global.log_level": "error"})
 
     # RapidOCR expects BGR arrays.
     bgr = np.ascontiguousarray(np.asarray(image.convert("RGB"))[:, :, ::-1])

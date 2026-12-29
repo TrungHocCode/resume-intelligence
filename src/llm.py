@@ -65,6 +65,7 @@ class LLM:
         load_env(ROOT / ".env")
         self.chat_model = os.environ.get("CHAT_MODEL") or "Qwen3.5-4B-Q4_K_M.gguf"
         self.embed_model = os.environ.get("EMBED_MODEL") or "Qwen3-Embedding-0.6B-Q8_0.gguf"
+        self.ctx_size = int(os.environ.get("CTX_SIZE") or 8192)
         self._urls = {
             "chat": (os.environ.get("LLM_BASE_URL") or "").rstrip("/"),
             "embed": (os.environ.get("EMBED_BASE_URL") or "").rstrip("/"),

@@ -137,9 +137,9 @@ llama.cpp server.
   `extract_dir(input: Path, output: Path, llm: LLM, store: Path) -> int`;
   `merge_records(records: list[dict]) -> dict`
 
-- [ ] **Step 1:** Write the schema: the eight required keys, the nested fields from the spec, and
+- [x] **Step 1:** Write the schema: the eight required keys, the nested fields from the spec, and
   `source: {file, path, sha256}`. Nested values are string or null.
-- [ ] **Step 2:** Write failing tests with a fake `LLM`:
+- [x] **Step 2:** Write failing tests with a fake `LLM`:
 
   | Test | Assertion |
   |---|---|
@@ -149,13 +149,13 @@ llama.cpp server.
   | `test_bad_file_does_not_stop_run` | one corrupt and one good file give two valid JSON files, the first empty |
   | `test_long_resume_is_split_by_page` | over budget, one call per page, lists merged without duplicates |
 
-- [ ] **Step 3:** Run them. Expected: failure.
-- [ ] **Step 4:** Implement. Cache records at `store/records/` keyed by file hash, model name and prompt
+- [x] **Step 3:** Run them. Expected: failure.
+- [x] **Step 4:** Implement. Cache records at `store/records/` keyed by file hash, model name and prompt
   hash. The prompt says to copy values as written and never guess. `run.py` holds argument parsing
   only and exits non-zero with a clear message when the input folder is missing.
-- [ ] **Step 5:** Run the tests, then a real `run.py extract` on three sample files: text PDF, scanned
+- [x] **Step 5:** Run the tests, then a real `run.py extract` on three sample files: text PDF, scanned
   PDF, PNG. Expected: three valid JSON files that a manual read confirms.
-- [ ] **Step 6:** Commit `feat: extract resumes to JSON`.
+- [x] **Step 6:** Commit `feat: extract resumes to JSON`.
 
 ### Task 4: CPU speed check
 
