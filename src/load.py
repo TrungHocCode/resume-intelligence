@@ -397,6 +397,10 @@ def _write_cache(cache_path: Path, pages: list[Page]) -> None:
         raise
 
 
+def cached_pages(store: Path, digest: str) -> list[Page] | None:
+    return _read_cache(store / "pages" / f"{digest}.json")
+
+
 def load_document(path: Path, store: Path) -> list[Page]:
     path = Path(path)
     store = Path(store)

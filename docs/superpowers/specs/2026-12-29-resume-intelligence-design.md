@@ -113,6 +113,8 @@ Dates stay as written in the resume.
 - `--input` may be the raw folder, the extracted folder, or one holding both. Raw files not yet
   processed are extracted first. Extracted JSON finds its page text through `source`.
 - Baseline chunks: fixed token windows inside a page, each with `resume_id` and page.
+- The candidate's name is put in front of a chunk only when it is embedded, so its vector says whose
+  experience it is. The stored text is unchanged, so citations quote the real page.
 - Vectors are a NumPy array searched exhaustively. This is enough for hundreds of resumes.
 - Each run replaces the previous index.
 
@@ -130,7 +132,9 @@ matches several resumes, all of them are searched and the answer treats each per
 
 The model returns `answerable`, `answer`, and citations as `resume_id` plus quote. Code then
 searches that resume's page text for the quote, allowing small OCR differences, and fills in the
-page number and the exact text. Quotes that are not found are dropped. An answer left with no
+page number and the exact text. The model often quotes the profile
+instead of the resume; such a quote is traced to the resume lines behind it, but only if it really is in
+that candidate's profile. All other quotes that are not found are dropped. An answer left with no
 citation becomes `answerable: false`. **(call; its effect on correct answers is measured)**
 
 Input lines need `id` and `question`. The assignment does not define this format, so a missing

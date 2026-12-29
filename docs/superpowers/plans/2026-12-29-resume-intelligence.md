@@ -185,10 +185,10 @@ llama.cpp server.
   - `find_quote(quote: str, pages: list[Page]) -> tuple[int, str] | None`
   - `answer_question(id: str, question: str, index: Index, llm: LLM) -> dict`
 
-- [ ] **Step 1:** Write failing index tests: chunks never cross pages; raw, extracted and mixed folders
+- [x] **Step 1:** Write failing index tests: chunks never cross pages; raw, extracted and mixed folders
   give the same resume IDs with no duplicates; a second build fully replaces the first; a missing page
   cache is rebuilt from `source.path`, and when that file is gone the resume is skipped with a warning.
-- [ ] **Step 2:** Write failing answer tests with a fake `LLM`:
+- [x] **Step 2:** Write failing answer tests with a fake `LLM`:
 
   | Test | Assertion |
   |---|---|
@@ -204,16 +204,19 @@ llama.cpp server.
   | `test_missing_id_uses_line_number` | the third line without `id` gets `"3"` |
   | `test_one_failed_question_still_writes_a_line` | after `LLMError` the output has one line per question |
 
-- [ ] **Step 3:** Run both files. Expected: failure.
-- [ ] **Step 4:** Implement. Search is a NumPy dot product with `k = 5`. `named_in`
+- [x] **Step 3:** Run both files. Expected: failure.
+- [x] **Step 4:** Implement. Search is a NumPy dot product with `k = 5`. `named_in`
   matches a full name in any letter case, or a single name part only when it is capitalized mid-sentence. The output schema limits
   `resume_id` to indexed IDs. Quotes under 12 characters need an exact whole-word match; longer ones
   use RapidFuzz partial matching at 90 or more. Refusals use the text "I cannot find this in the
   resumes." Add the job description when the question contains `job`, `role`, `position`, `fit`,
   `suitable` or `relevant` as a whole word.
-- [ ] **Step 5:** Run all tests, then ask five real questions, one of each type. Expected: citations
+- [x] **Step 5:** Run all tests, then ask five real questions, one of each type. Expected: citations
   that open to the right page, and a refusal for the unanswerable one.
-- [ ] **Step 6:** Commit `feat: index resumes and answer with verified citations`.
+- [x] **Step 6:** Commit `feat: index resumes and answer with verified citations`.
+
+**Known weak spot from the manual check:** "Who has experience leading a team?" found one of three
+candidates. Concept questions about everyone need labels in Task 7 and are a candidate for Task 9.
 
 ### Task 6: Docker
 

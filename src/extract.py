@@ -56,12 +56,12 @@ def _clean(value):
     return value
 
 
-def _empty_record() -> dict:
+def empty_record() -> dict:
     return {key: None if key in SCALARS else [] for key in FIELDS}
 
 
 def merge_records(records: list[dict]) -> dict:
-    merged = _empty_record()
+    merged = empty_record()
     for record in records:
         for key in FIELDS:
             if key in SCALARS:
@@ -149,6 +149,6 @@ def extract_dir(input: Path, output: Path, llm: LLM, store: Path) -> int:
                 digest = file_sha256(path)
             except OSError:
                 digest = None
-            record = {**_empty_record(), "source": _source(path, digest)}
+            record = {**empty_record(), "source": _source(path, digest)}
         _write_json(output / f"{resume_id}.json", record)
     return done
