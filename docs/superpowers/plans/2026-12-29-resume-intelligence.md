@@ -180,7 +180,8 @@ llama.cpp server.
   - `chunk_pages(resume_id: str, pages: list[Page], size: int = 200, overlap: int = 40) -> list[Chunk]`, sizes in words
   - `build_index(input: Path, store: Path, llm: LLM) -> Index`, `load_index(store: Path) -> Index`
   - `Index.records: dict[str, dict]`, `Index.pages: dict[str, list[Page]]`
-  - `Index.search(question: str, k: int, llm: LLM) -> list[Chunk]`
+  - `Index.search(question: str, k: int, llm: LLM) -> list[Chunk]`, limited to named candidates if any
+  - `Index.named_in(question: str) -> list[str]`, resume IDs whose candidate name is in the question
   - `find_quote(quote: str, pages: list[Page]) -> tuple[int, str] | None`
   - `answer_question(id: str, question: str, index: Index, llm: LLM) -> dict`
 
@@ -197,11 +198,15 @@ llama.cpp server.
   | `test_page_number_comes_from_code` | a quote on page 2 is cited as page 2 |
   | `test_unknown_candidate_is_refused` | model says unanswerable: `citations == []`, `answerable is False` |
   | `test_many_profiles_fit_context` | with 200 records the prompt stays under budget and keeps candidates from the top chunks |
+  | `test_named_candidate_limits_search` | "What is Maya's phone?" returns only Maya's chunks, although another resume scores higher |
+  | `test_same_name_searches_every_match` | two resumes named "Maya Lindqvist" both reach the prompt with their own `resume_id` |
+  | `test_common_word_is_not_a_name` | a candidate called "Will Page" is not matched by "Who will need a second page?" |
   | `test_missing_id_uses_line_number` | the third line without `id` gets `"3"` |
   | `test_one_failed_question_still_writes_a_line` | after `LLMError` the output has one line per question |
 
 - [ ] **Step 3:** Run both files. Expected: failure.
-- [ ] **Step 4:** Implement. Search is a NumPy dot product with `k = 5`. The output schema limits
+- [ ] **Step 4:** Implement. Search is a NumPy dot product with `k = 5`. `named_in`
+  matches a full name in any letter case, or a single name part only when it is capitalized mid-sentence. The output schema limits
   `resume_id` to indexed IDs. Quotes under 12 characters need an exact whole-word match; longer ones
   use RapidFuzz partial matching at 90 or more. Refusals use the text "I cannot find this in the
   resumes." Add the job description when the question contains `job`, `role`, `position`, `fit`,

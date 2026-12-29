@@ -35,6 +35,11 @@ citations; it is tuned to our own 20 resumes.
 
 A was chosen because most resumes are text PDFs. B is a Task 2 experiment on scanned files.
 
+**Retrieval technique.** Vector search plus candidate profiles is the baseline. GraphRAG was considered
+and rejected: resumes are separate documents with few links between them, the extracted JSON already
+holds the useful relations, building a graph needs many more LLM calls on a small local model, and
+graph summaries are harder to cite by page and quote.
+
 ## Models
 
 | Job | Starting choice | Notes |
@@ -117,6 +122,9 @@ The model receives two things:
 1. The top chunks for the question.
 2. A compact profile of every candidate from the extracted JSON (name, titles, skills, education).
    Questions such as "who knows Python?" need all candidates, not just the top chunks.
+
+When the question names one or more candidates, chunk search covers only their resumes. If a name
+matches several resumes, all of them are searched and the answer treats each person separately.
 
 `job_description.md` is added when the question refers to the job, role or best fit. **(call)**
 
