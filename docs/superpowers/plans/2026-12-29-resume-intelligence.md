@@ -161,12 +161,12 @@ llama.cpp server.
 
 **Files:** Create `docs/speed-check.md`
 
-- [ ] **Step 1:** With `CUDA_VISIBLE_DEVICES=-1` and an empty store, time extraction of three resumes
-  with the 4B model, then the 0.8B model. Confirm in the server log that no GPU is used.
-- [ ] **Step 2:** Record seconds per resume, the projection for 30, and visible quality differences.
-- [ ] **Step 3:** Apply the spec rule: if 4B projects to more than 60 minutes for 30 resumes, 0.8B
+- [x] **Step 1:** With `CUDA_VISIBLE_DEVICES=-1` and an empty store, time extraction of three resumes
+  with the 4B model, then the 0.8B model. (Done with one resume run repeatedly, in Docker, plus LFM3.) Confirm in the server log that no GPU is used.
+- [x] **Step 2:** Record seconds per resume, the projection for 30, and visible quality differences.
+- [x] **Step 3:** Apply the spec rule: if 4B projects to more than 60 minutes for 30 resumes, 0.8B
   becomes the CPU default. **Show the user the numbers before continuing.**
-- [ ] **Step 4:** Commit `docs: record CPU speed check`.
+- [x] **Step 4:** Commit `docs: record CPU speed check`.
 
 ### Task 5: Index and ask commands
 
