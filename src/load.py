@@ -1,0 +1,444 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+import fitz
+import numpy as np
+from PIL import Image, ImageOps
+
+
+@dataclass(frozen=True)
+class Box:
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    text: str
+
+
+@dataclass(frozen=True)
+class Page:
+    number: int
+    text: str
+    method: str
+
+
+class LoadError(Exception):
+    pass
+
+
+_OCR_ENGINE = None
+
+
+def ocr_boxes(image: Image.Image) -> list[Box]:
+    global _OCR_ENGINE
+    if _OCR_ENGINE is None:
+        from rapidocr import RapidOCR
+
+        _OCR_ENGINE = RapidOCR()
+
+    # RapidOCR expects BGR arrays.
+    bgr = np.ascontiguousarray(np.asarray(image.convert("RGB"))[:, :, ::-1])
+    result = _OCR_ENGINE(bgr)
+    if result is None or result.boxes is None or result.txts is None:
+        return []
+
+    boxes = []
+    for points, text in zip(result.boxes, result.txts):
+        if not text or not str(text).strip():
+            continue
+        pts = np.asarray(points, dtype=float)
+        boxes.append(
+            Box(
+                float(pts[:, 0].min()),
+                float(pts[:, 1].min()),
+                float(pts[:, 0].max()),
+                float(pts[:, 1].max()),
+                str(text).strip(),
+            )
+        )
+    return boxes
+
+
+def _same_row(a: Box, b: Box) -> bool:
+    min_height = min(a.y1 - a.y0, b.y1 - b.y0)
+    if min_height <= 0:
+        return False
+    overlap = min(a.y1, b.y1) - max(a.y0, b.y0)
+    return overlap > 0.5 * min_height
+
+
+def _sort_rows(boxes: list[Box]) -> list[Box]:
+    rows: list[list[Box]] = []
+    for box in sorted(boxes, key=lambda b: (b.y0, b.x0)):
+        for row in rows:
+            if _same_row(box, row[0]):
+                row.append(box)
+                break
+        else:
+            rows.append([box])
+
+    rows.sort(key=lambda row: min(b.y0 for b in row))
+    ordered = []
+    for row in rows:
+        ordered.extend(sorted(row, key=lambda b: b.x0))
+    return ordered
+
+
+def _gaps(intervals: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    if len(intervals) < 2:
+        return []
+    spans = sorted(intervals)
+    current_end = spans[0][1]
+    gaps = []
+    for start, end in spans[1:]:
+        if start > current_end:
+            gaps.append((current_end, start))
+        current_end = max(current_end, end)
+    return gaps
+
+
+def _widest_gap(intervals: list[tuple[float, float]]) -> tuple[float, float] | None:
+    gaps = _gaps(intervals)
+    if not gaps:
+        return None
+    return max(gaps, key=lambda gap: gap[1] - gap[0])
+
+
+def _x_extent(boxes: list[Box]) -> float:
+    return max(b.x1 for b in boxes) - min(b.x0 for b in boxes)
+
+
+def _vertical_split(
+    boxes: list[Box], region_width: float
+) -> tuple[list[Box], list[Box], float, float] | None:
+    vertical_gap = _widest_gap([(b.x0, b.x1) for b in boxes])
+    if vertical_gap is not None:
+        split = (vertical_gap[0] + vertical_gap[1]) / 2
+        left = [b for b in boxes if b.x1 <= split]
+        right = [b for b in boxes if b.x0 >= split]
+        if (
+            len(left) + len(right) == len(boxes)
+            and len(left) >= 3
+            and len(right) >= 3
+        ):
+            left_width = _x_extent(left)
+            right_width = _x_extent(right)
+            if 0.2 * region_width <= left_width and 0.2 * region_width <= right_width:
+                return left, right, left_width, right_width
+    return None
+
+
+def _order(boxes: list[Box], region_width: float) -> list[Box]:
+    if len(boxes) <= 1:
+        return boxes
+
+    vertical = _vertical_split(boxes, region_width)
+    if vertical is not None:
+        left, right, left_width, right_width = vertical
+        return _order(left, left_width) + _order(right, right_width)
+
+    for horizontal_gap in _gaps([(b.y0, b.y1) for b in boxes]):
+        split = (horizontal_gap[0] + horizontal_gap[1]) / 2
+        top = [b for b in boxes if b.y1 <= split]
+        bottom = [b for b in boxes if b.y0 >= split]
+        if (
+            len(top) + len(bottom) == len(boxes)
+            and top
+            and bottom
+            and _vertical_split(bottom, region_width) is not None
+        ):
+            return _order(top, region_width) + _order(bottom, region_width)
+
+    horizontal_gap = _widest_gap([(b.y0, b.y1) for b in boxes])
+    if horizontal_gap is not None:
+        split = (horizontal_gap[0] + horizontal_gap[1]) / 2
+        top = [b for b in boxes if b.y1 <= split]
+        bottom = [b for b in boxes if b.y0 >= split]
+        if len(top) + len(bottom) == len(boxes) and top and bottom:
+            return _order(top, region_width) + _order(bottom, region_width)
+
+    return _sort_rows(boxes)
+
+
+def order_boxes(boxes: list[Box], page_width: float) -> list[Box]:
+    if not boxes:
+        return []
+    return _order(list(boxes), float(page_width))
+
+
+def _boxes_to_text(boxes: list[Box]) -> str:
+    lines: list[list[Box]] = []
+    for box in boxes:
+        if lines and _same_row(box, lines[-1][0]):
+            lines[-1].append(box)
+        else:
+            lines.append([box])
+
+    rendered = []
+    for line in lines:
+        parts = [b.text.strip() for b in sorted(line, key=lambda b: b.x0) if b.text.strip()]
+        if parts:
+            rendered.append(" ".join(parts))
+    return "\n".join(rendered)
+
+
+def _pdf_line_boxes(page: fitz.Page) -> list[Box]:
+    chars = []
+    for span in page.get_texttrace():
+        if span.get("type") == 3:
+            continue
+        for codepoint, _glyph, _origin, bbox in span.get("chars", ()):
+            if codepoint <= 0 or codepoint > 0x10FFFF:
+                continue
+            char = chr(codepoint)
+            if char in "\r\n\t":
+                char = " "
+            x0, y0, x1, y1 = (float(v) for v in bbox)
+            chars.append((x0, y0, x1, y1, char))
+
+    if not chars:
+        return []
+
+    chars.sort(key=lambda c: (c[1], c[0]))
+    raw_lines: list[list] = []
+    for x0, y0, x1, y1, char in chars:
+        height = y1 - y0
+        for line in raw_lines:
+            line_height = line[3] - line[1]
+            min_height = min(height, line_height)
+            overlap = min(y1, line[3]) - max(y0, line[1])
+            if min_height > 0 and overlap > 0.5 * min_height:
+                line[0] = min(line[0], x0)
+                line[1] = min(line[1], y0)
+                line[2] = max(line[2], x1)
+                line[3] = max(line[3], y1)
+                line[4].append((x0, y0, x1, y1, char))
+                break
+        else:
+            raw_lines.append([x0, y0, x1, y1, [(x0, y0, x1, y1, char)]])
+
+    boxes = []
+    for _lx0, _ly0, _lx1, _ly1, items in raw_lines:
+        segments: list[list[tuple[float, float, float, float, str]]] = []
+        current: list[tuple[float, float, float, float, str]] = []
+        prev_x1 = None
+        prev_height = None
+        for item in sorted(items, key=lambda c: c[0]):
+            cx0, cy0, cx1, cy1, char = item
+            height = cy1 - cy0
+            if not char.isspace():
+                if (
+                    prev_x1 is not None
+                    and cx0 - prev_x1 > 1.5 * min(height, prev_height or height)
+                ):
+                    segments.append(current)
+                    current = []
+                prev_x1 = cx1
+                prev_height = height
+            current.append(item)
+        if current:
+            segments.append(current)
+
+        for segment in segments:
+            text = ""
+            prev_x1 = None
+            prev_height = None
+            for cx0, _cy0, cx1, _cy1, char in segment:
+                height = _cy1 - _cy0
+                if (
+                    prev_x1 is not None
+                    and not char.isspace()
+                    and text
+                    and not text[-1].isspace()
+                    and cx0 - prev_x1 > 0.3 * min(height, prev_height or height)
+                ):
+                    text += " "
+                text += char
+                prev_x1 = cx1
+                prev_height = height
+            text = " ".join(text.split())
+            if text:
+                boxes.append(
+                    Box(
+                        min(c[0] for c in segment),
+                        min(c[1] for c in segment),
+                        max(c[2] for c in segment),
+                        max(c[3] for c in segment),
+                        text,
+                    )
+                )
+    return boxes
+
+
+def _visible_char_count(boxes: list[Box]) -> int:
+    return sum(1 for box in boxes for char in box.text if not char.isspace())
+
+
+def _load_pdf(path: Path) -> list[Page]:
+    try:
+        doc = fitz.open(path)
+    except Exception as exc:
+        raise LoadError(f"{path}: cannot open PDF") from exc
+
+    try:
+        if getattr(doc, "needs_pass", False) or getattr(doc, "is_encrypted", False):
+            raise LoadError(f"{path}: encrypted PDF")
+        if doc.page_count == 0:
+            raise LoadError(f"{path}: PDF has no pages")
+
+        pages = []
+        for index in range(doc.page_count):
+            page = doc.load_page(index)
+            boxes = _pdf_line_boxes(page)
+            if _visible_char_count(boxes) >= 50:
+                ordered = order_boxes(boxes, float(page.cropbox.width))
+                method = "text"
+            else:
+                pix = page.get_pixmap(dpi=200, colorspace=fitz.csRGB, alpha=False)
+                image = Image.frombytes(
+                    "RGB", (pix.width, pix.height), pix.samples
+                )
+                ocr_result = ocr_boxes(image)
+                if ocr_result:
+                    ordered = order_boxes(ocr_result, float(image.width))
+                else:
+                    ordered = order_boxes(boxes, float(page.cropbox.width))
+                method = "ocr"
+            pages.append(Page(index + 1, _boxes_to_text(ordered), method))
+        return pages
+    except LoadError:
+        raise
+    except Exception as exc:
+        raise LoadError(f"{path}: failed to read PDF") from exc
+    finally:
+        doc.close()
+
+
+def _load_image(path: Path) -> list[Page]:
+    try:
+        with Image.open(path) as image:
+            image.load()
+            image = ImageOps.exif_transpose(image)
+            rgb = image.convert("RGB")
+    except Exception as exc:
+        raise LoadError(f"{path}: cannot read image") from exc
+
+    try:
+        boxes = ocr_boxes(rgb)
+        ordered = order_boxes(boxes, float(rgb.width))
+        return [Page(1, _boxes_to_text(ordered), "ocr")]
+    except Exception as exc:
+        raise LoadError(f"{path}: OCR failed") from exc
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _read_cache(cache_path: Path) -> list[Page] | None:
+    try:
+        data = json.loads(cache_path.read_text(encoding="utf-8"))
+        raw_pages = data["pages"]
+        if not isinstance(raw_pages, list):
+            return None
+        pages = []
+        for item in raw_pages:
+            number = item["number"]
+            text = item["text"]
+            method = item["method"]
+            if (
+                not isinstance(number, int)
+                or not isinstance(text, str)
+                or method not in ("text", "ocr")
+            ):
+                return None
+            pages.append(Page(number, text, method))
+        return pages
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
+
+
+def _write_cache(cache_path: Path, pages: list[Page]) -> None:
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "pages": [
+            {"number": page.number, "text": page.text, "method": page.method}
+            for page in pages
+        ]
+    }
+    data = json.dumps(payload, ensure_ascii=False, indent=2)
+    fd, temp_name = tempfile.mkstemp(
+        dir=cache_path.parent, prefix=cache_path.name + ".", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(data)
+        os.replace(temp_name, cache_path)
+    except BaseException:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+
+
+def load_document(path: Path, store: Path) -> list[Page]:
+    path = Path(path)
+    store = Path(store)
+    try:
+        if path.stat().st_size == 0:
+            raise LoadError(f"{path}: empty file")
+    except OSError as exc:
+        raise LoadError(f"{path}: cannot read file") from exc
+
+    try:
+        digest = file_sha256(path)
+    except OSError as exc:
+        raise LoadError(f"{path}: cannot read file") from exc
+    cache_path = store / "pages" / f"{digest}.json"
+    cached = _read_cache(cache_path)
+    if cached is not None:
+        return cached
+
+    suffix = path.suffix.lower()
+    if suffix == ".pdf":
+        pages = _load_pdf(path)
+    elif suffix in (".jpg", ".jpeg", ".png"):
+        pages = _load_image(path)
+    else:
+        raise LoadError(f"{path}: unsupported file type")
+
+    _write_cache(cache_path, pages)
+    return pages
+
+
+def list_resumes(folder: Path) -> dict[str, Path]:
+    folder = Path(folder)
+    found = []
+    for entry in folder.iterdir():
+        if entry.is_file() and entry.suffix.lower() in (".pdf", ".jpg", ".jpeg", ".png"):
+            found.append(entry)
+
+    by_stem: dict[str, list[Path]] = {}
+    for path in found:
+        by_stem.setdefault(path.stem.lower(), []).append(path)
+
+    resumes = {}
+    for stem_key, paths in by_stem.items():
+        for path in paths:
+            if len(paths) > 1:
+                resume_id = f"{path.stem}_{path.suffix[1:].lower()}"
+            else:
+                resume_id = path.stem
+            resumes[resume_id] = path
+    return {key: resumes[key] for key in sorted(resumes)}
