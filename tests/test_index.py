@@ -4,7 +4,7 @@ import fitz
 import pytest
 
 import src.extract as extract
-from src.index import Chunk, Index, NoIndexError, build_index, chunk_pages, keyword_scores, load_index
+from src.index import _heading, Chunk, Index, NoIndexError, build_index, chunk_pages, keyword_scores, load_index
 from src.llm import LLMError
 from src.load import Page
 
@@ -133,3 +133,39 @@ def test_an_exact_word_lifts_a_chunk_that_the_vectors_miss(llm):
     index = Index(records={}, pages={}, chunks=chunks, vectors=vectors)
     assert index.rank_by_meaning("good candidate GPA", llm)[-1].resume_id == "gpa"
     assert index.rank("good candidate GPA", llm)[0].resume_id == "gpa"
+
+
+def cut(*texts):
+    pages = [Page(i, text, "text") for i, text in enumerate(texts, 1)]
+    return [(c.section, c.text) for c in chunk_pages("x", pages)]
+
+
+def test_each_section_and_dated_job_is_a_piece():
+    assert cut("Ann Lee\nWelder\nWork Experience\nWelder, Acme 2019 - Present\nWelds.\nCook, Bistro Jan 2015 – Mar 2019\n"
+               "Cooks.\nEDUCATION\nOslo College 2010 - 2014\nGPA 3.5/4.0") == [
+        ("", "Ann Lee\nWelder"),
+        ("work experience", "Work Experience\nWelder, Acme 2019 - Present\nWelds."),
+        ("work experience", "Cook, Bistro Jan 2015 – Mar 2019\nCooks."),
+        ("education", "EDUCATION\nOslo College 2010 - 2014\nGPA 3.5/4.0"),
+    ]
+
+
+def test_a_section_goes_on_over_the_page():
+    assert cut("Experience\nWelder, Acme", "Cook, Bistro 2015 - 2019\nSkills\nMIG") == [
+        ("experience", "Experience\nWelder, Acme"), ("experience", "Cook, Bistro 2015 - 2019"), ("skills", "Skills\nMIG")]
+
+
+@pytest.mark.parametrize("line, section", [
+    ("Educati on", "education"), ("Certi ﬁcati ons", "certifications"), ("Licences and Certificates:", "licences and certificates"),
+    ("Project Manager", ""), ("Languages: Python, SQL", ""), ("Work", ""), ("Team leadership", ""),
+])
+def test_headings(line, section):
+    assert _heading(line) == section
+
+
+def test_dates_torn_from_their_job_stay_together():
+    assert len(cut("Experience\nWelder\nCook\nMay 2017 - Present\n2012 - 2017")) == 1
+
+
+def test_a_heading_without_text_joins_the_next_piece():
+    assert cut("Work History\nSkills\nWelder, Acme\nMIG") == [("work history, skills", "Work History\nSkills\nWelder, Acme\nMIG")]

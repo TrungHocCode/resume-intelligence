@@ -12,9 +12,9 @@ from pathlib import Path
 
 from rapidfuzz import fuzz
 
-from src.answer import answer_question
+from src.answer import answer_question, top_chunks
 from src.extract import FIELDS, SCALARS, empty_record, extract_resume
-from src.index import Index, build_index, strip_accents
+from src.index import Chunk, Index, build_index, strip_accents
 from src.llm import LLM, LLMError, ROOT
 from src.load import LoadError, list_resumes
 
@@ -129,6 +129,20 @@ def reciprocal_rank(ranked: list[tuple[str, int]], gold: set[tuple[str, int]]) -
     return 0.0
 
 
+def evidence_found(sent: list[Chunk], sources: list[dict]) -> float | None:
+    """Share of the labeled proofs in the pieces sent to the model. Finding the right page is not enough
+    when a page has many pieces. Spaces are ignored because PDF text can break words."""
+    def squeeze(text: str) -> str:
+        return "".join(strip_accents(text).casefold().split())
+
+    proofs = [source for source in sources if "evidence" in source]
+    if not proofs:
+        return None
+    return sum(
+        any(c.resume_id == p["resume_id"] and squeeze(p["evidence"]) in squeeze(c.text) for c in sent) for p in proofs
+    ) / len(proofs)
+
+
 # --- Answers ---
 
 def _find(fact: str, text: str) -> int:
@@ -203,6 +217,9 @@ def _retrieval_report(rows: list[dict]) -> dict:
     rows = [row for row in rows if row["answerable"]]
     return {
         "questions": len(rows),
+        "evidence_found": _mean([row["evidence"] for row in rows if row.get("evidence") is not None]),
+        "evidence_questions": sum(row.get("evidence") is not None for row in rows),
+        "words_sent": _mean([row["words_sent"] for row in rows if row.get("evidence") is not None]),
         **{
             method: {
                 **{f"recall@{k}": _mean([recall_at_k(r[method], r["gold"], k) for r in rows]) for k in KS},
@@ -283,6 +300,7 @@ def _ask(label: dict, index: Index, llm: LLM, job: str) -> dict:
         return {**row, "failed": True, "answer": "", "citations": [], "citations_ok": [], "refused": False,
                 "correct": False, "system": [], "vector_only": []}
     chosen = index.pick(label["question"], ranked, len(ranked))
+    sent = top_chunks(label["question"], ranked, index)
     names = {resume_id: record["name"] for resume_id, record in index.records.items()}
     refused = not reply["answerable"]
     if label["answerable"]:
@@ -293,6 +311,8 @@ def _ask(label: dict, index: Index, llm: LLM, job: str) -> dict:
         **row, "failed": False, "answer": reply["answer"], "refused": refused, "correct": correct,
         "citations": reply["citations"],
         "citations_ok": [(c["resume_id"], c["page"]) in row["gold"] for c in reply["citations"]],
+        "evidence": evidence_found(sent, label["sources"]),
+        "words_sent": sum(len(chunk.text.split()) for chunk in sent),
         "system": [(chunk.resume_id, chunk.page) for chunk in chosen],
         "vector_only": [(chunk.resume_id, chunk.page) for chunk in by_meaning],
     }

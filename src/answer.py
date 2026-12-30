@@ -14,7 +14,8 @@ from src.index import Chunk, Index
 from src.llm import LLM, LLMError
 from src.load import Page
 
-TOP_K = 5
+TOP_K = 15  # pieces are sections of about 20 words; see experiments/README.md
+TOP_WORDS = 1000  # resumes without headings give pieces of 200 words; the profiles need room too
 ANSWER_TOKENS = 1000
 PROMPT_TOKENS = 700  # room for the instructions and chat template
 FUZZY_FROM = 12  # shorter quotes, such as "Java", must match exactly
@@ -26,7 +27,7 @@ REFUSAL = "I cannot find this in the resumes."
 JOB_WORDS = re.compile(r"\b(job|role|position|fit|suitable|relevant)\b", re.IGNORECASE)
 
 PROMPT = """You answer a recruiter's question about candidates, using only the resume data given.
-Each profile starts with [resume_id]. Each excerpt starts with [resume_id, page].
+Each profile starts with [resume_id]. Each excerpt starts with [resume_id, page, section].
 Rules:
 - Use only the profiles and excerpts. Never guess and never use outside knowledge.
 - First collect citations. quote is a short passage copied word for word from the resume that proves the answer, and resume_id is the resume it comes from.
@@ -175,6 +176,17 @@ def _fit_profiles(index: Index, first: list[str], budget: int, llm: LLM) -> str:
     return "\n".join(profile for rid, profile in profiles.items() if rid in kept)
 
 
+def top_chunks(question: str, ranked: list[Chunk], index: Index) -> list[Chunk]:
+    """The best pieces, at most TOP_K and about TOP_WORDS words."""
+    kept, words = [], 0
+    for chunk in index.pick(question, ranked, TOP_K):
+        words += len(chunk.text.split())
+        if kept and words > TOP_WORDS:
+            break
+        kept.append(chunk)
+    return kept
+
+
 def _excerpts(question: str, top: list[Chunk], index: Index, llm: LLM) -> str:
     """The whole resume of every named candidate if they fit, otherwise the top chunks."""
     whole = "\n\n".join(
@@ -185,7 +197,9 @@ def _excerpts(question: str, top: list[Chunk], index: Index, llm: LLM) -> str:
     # Half of the free context, so the profiles of the other candidates still fit.
     if whole and llm.count_tokens(whole) <= (llm.ctx_size - ANSWER_TOKENS - PROMPT_TOKENS) // 2:
         return whole
-    return "\n\n".join(f"[{c.resume_id}, page {c.page}]\n{c.text}" for c in top)
+    return "\n\n".join(
+        f"[{c.resume_id}, page {c.page}{', ' * bool(c.section)}{c.section}]\n{c.text}" for c in top
+    )
 
 
 def _refuse(id: object) -> dict:
@@ -210,7 +224,7 @@ def answer_question(id: object, question: str, index: Index, llm: LLM, job: str 
         return {"id": id, "answer": answer, "citations": _cite(proofs, index), "answerable": True}
 
     ranked = index.rank(question, llm)
-    top = index.pick(question, ranked, TOP_K)
+    top = top_chunks(question, ranked, index)
     tail = f"Excerpts:\n{_excerpts(question, top, index, llm)}\n\n"
     if job and JOB_WORDS.search(question):
         tail += f"Job description:\n{job}\n\n"

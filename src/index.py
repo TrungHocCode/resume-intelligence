@@ -35,23 +35,73 @@ class NoIndexError(Exception):
     pass
 
 
+# A heading is a line made only of these words, with at least one from the first group.
+_TOPICS = (
+    "experience|employment|history|background|education|qualifications?|skills?|projects?|certifications?|certificates?|"
+    "licen[cs]es?|languages?|summary|profile|objective|about|contact|awards?|honou?rs?|achievements?|publications?|talks?|"
+    "interests?|hobbies|activities|volunteering|community|references?|courses?|training|strengths|expertise|competenc(?:ies|e)"
+)
+_EXTRAS = (
+    "work|professional|career|academic|technical|key|core|selected|personal|relevant|other|additional|volunteer|"
+    "research|tools|and|&|me|of|my"
+)
+HEADING = re.compile(rf"(?=.*(?:{_TOPICS}))(?:{_TOPICS}|{_EXTRAS})+:?")
+JOBS = re.compile("experience|employment|history|professional background")
+MONTH = re.compile(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*", re.IGNORECASE)
+# "2015 - 2017" or "Mar 2020 – Present", on a line that also says what happened then.
+DATES = re.compile(
+    r"(?:19|20)\d\d\S*\s*(?:-|–|—|to)\s*(?:\S+\s+)?(?:\S*(?:19|20)\d\d|present|now|today|current)", re.IGNORECASE
+)
+
+
 @dataclass(frozen=True)
 class Chunk:
     resume_id: str
     page: int
     text: str
+    section: str = ""
+
+
+def _heading(line: str) -> str:
+    """The section name if the line is a heading. PDF text can say "Educati on", so spaces are ignored."""
+    squeezed = "".join(strip_accents(line).lower().split())
+    if len(squeezed) > 50 or not HEADING.fullmatch(squeezed):
+        return ""
+    return " ".join(re.findall(f"{_TOPICS}|{_EXTRAS}", squeezed))
+
+
+def _starts_job(line: str) -> bool:
+    dates = DATES.search(line)
+    return bool(dates and re.search(r"[^\W\d_]{3}", MONTH.sub("", line[:dates.start()] + line[dates.end():])))
 
 
 def chunk_pages(resume_id: str, pages: list[Page], size: int = 200, overlap: int = 40) -> list[Chunk]:
-    """Windows of `size` words that never cross a page and keep its line breaks."""
+    """One piece per section and per dated job, never across pages. Pieces over `size` words, such as
+    resumes without known headings, are cut into overlapping windows."""
     chunks = []
+    section = ""
     for page in pages:
-        words = list(re.finditer(r"\S+", page.text))
-        for start in range(0, max(len(words) - overlap, 1), size - overlap):
-            window = words[start:start + size]
-            if window:
-                text = page.text[window[0].start():window[-1].end()]
-                chunks.append(Chunk(resume_id, page.number, text))
+        pieces, start = [], 0  # (section, start, end) in the page text
+        for line in re.finditer(r"[^\n]+", page.text):
+            heading = _heading(line.group())
+            if heading or (JOBS.search(section) and _starts_job(line.group())):
+                pieces.append((section, start, line.start()))
+                start = line.start()
+            if heading:
+                section = heading
+        pieces.append((section, start, len(page.text)))
+        # A heading without text joins the next piece: its first job, or in mixed columns the next heading.
+        for i in range(len(pieces) - 1, 0, -1):
+            (name, begin, end), (after, _, last) = pieces[i - 1:i + 1]
+            if _heading(page.text[begin:end]):
+                pieces[i - 1:i + 1] = [(name if name == after else f"{name}, {after}", begin, last)]
+        for name, begin, end in pieces:
+            words = list(re.finditer(r"\S+", page.text[begin:end]))
+            for first in range(0, max(len(words) - overlap, 1), size - overlap):
+                window = words[first:first + size]
+                if window:
+                    text = page.text[begin + window[0].start():begin + window[-1].end()]
+                    chunks.append(Chunk(resume_id, page.number, text, name))
     return chunks
 
 
@@ -131,7 +181,7 @@ class Index:
     def rank(self, question: str, llm: LLM) -> list[Chunk]:
         """Every chunk, best first, by meaning and by shared words (reciprocal rank fusion)."""
         by_meaning = self.rank_by_meaning(question, llm)
-        words = dict(zip(self.chunks, keyword_scores(question, [chunk.text for chunk in self.chunks])))
+        words = dict(zip(self.chunks, keyword_scores(question, [f"{c.section} {c.text}" for c in self.chunks])))
         by_words = sorted((chunk for chunk in self.chunks if words[chunk] > 0), key=lambda c: -words[c])
         score: Counter[Chunk] = Counter()
         for order in (by_meaning, by_words):
@@ -211,8 +261,8 @@ def build_index(input: Path, store: Path, llm: LLM) -> Index:
     for resume_id, (record, pages) in resumes.items():
         for chunk in chunk_pages(resume_id, pages):
             chunks.append(chunk)
-            # The name tells the vector whose experience this is; the stored text stays as printed.
-            prefix = f"{record['name']} | " if record["name"] else ""
+            # Name and section tell the vector whose experience this is; the stored text stays as printed.
+            prefix = "".join(f"{part} | " for part in (record["name"], chunk.section) if part)
             texts.append((prefix + chunk.text)[:EMBED_CHARS])
     if not chunks:
         raise NoIndexError(f"no readable resumes in {input}")

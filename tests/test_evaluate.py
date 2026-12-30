@@ -4,9 +4,10 @@ import pytest
 
 from src import evaluate
 from src.evaluate import (
-    EvalError, answer_correct, question_correct, recall_at_k, reciprocal_rank, run_eval,
+    EvalError, answer_correct, evidence_found, question_correct, recall_at_k, reciprocal_rank, run_eval,
     score_details, score_fields,
 )
+from src.index import Chunk
 
 A1, B1, C1, D1 = ("a", 1), ("b", 1), ("c", 1), ("d", 1)
 
@@ -211,3 +212,10 @@ def test_labels_for_an_unknown_resume_stop_the_run(setup, llm):
     (labels / "qa_gold.jsonl").unlink()
     with pytest.raises(EvalError):
         run_eval(labels, output)
+
+
+def test_evidence_must_be_in_a_piece_that_was_sent():
+    sent = [Chunk("ann", 1, "Likes ch ess\nand tea"), Chunk("bob", 1, "Won a prize")]
+    assert evidence_found(sent, [{"resume_id": "ann", "page": 1, "evidence": "Chess and"}]) == 1
+    assert evidence_found(sent, [{"resume_id": "ann", "page": 1, "evidence": "prize"}]) == 0  # someone else's
+    assert evidence_found(sent, [{"resume_id": "ann", "page": 1}]) is None

@@ -112,8 +112,9 @@ Dates stay as written in the resume.
 
 - `--input` may be the raw folder, the extracted folder, or one holding both. Raw files not yet
   processed are extracted first. Extracted JSON finds its page text through `source`.
-- Baseline chunks: fixed token windows inside a page, each with `resume_id` and page.
-- The candidate's name is put in front of a chunk only when it is embedded, so its vector says whose
+- One chunk per section, and per dated job inside a work section, each with `resume_id`, page and section.
+  Text without known headings is cut into 200-word windows (the first baseline). See `experiments/README.md`.
+- The candidate's name and the section are put in front of a chunk only when it is embedded, so its vector says whose
   experience it is. The stored text is unchanged, so citations quote the real page.
 - Vectors are a NumPy array searched exhaustively. This is enough for hundreds of resumes.
 - Each run replaces the previous index.

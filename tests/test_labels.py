@@ -2,6 +2,7 @@
 
 import json
 import re
+import unicodedata
 from collections import Counter
 
 import fitz
@@ -67,6 +68,10 @@ def test_question_label(question):
     assert question["answerable"] == bool(question["sources"]) == bool(question["key_facts"])
     for source in question["sources"]:
         assert 1 <= source["page"] <= len(fitz.open(FILES[source["resume_id"]]))
+        page = fitz.open(FILES[source["resume_id"]])[source["page"] - 1].get_text()
+        # Scans have no text to compare with; their generated source has it.
+        text = squeeze(page) if page.strip() else "".join(PAGES[source["resume_id"]])
+        assert squeeze(source.get("evidence", "")) in unicodedata.normalize("NFKC", text)
     # Someone who only reads the expected answer must also find every key fact in it.
     for wordings in question["key_facts"]:
         assert any(squeeze(wording) in squeeze(question["answer"]) for wording in wordings), wordings
