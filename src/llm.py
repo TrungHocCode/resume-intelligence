@@ -2,16 +2,24 @@
 
 from __future__ import annotations
 
+import base64
+import functools
+import io
 import json
 import os
+import re
 import socket
 import subprocess
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import TYPE_CHECKING, Callable
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from PIL.Image import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 START_TIMEOUT = 180
@@ -20,6 +28,13 @@ EMBED_BATCH = 16
 QUERY_PREFIX = (
     "Instruct: Given a recruiter's question, retrieve resume passages that answer it\nQuery:"
 )
+IMAGE_PROMPT = (
+    "Copy all text in this image exactly as it is written, line by line. Keep every accent, number and spelling "
+    "mistake. Read one column completely before the next. Do not translate, correct, explain or add anything. "
+    "If the image has no text, answer only: NO TEXT"
+)
+IMAGE_SIDE = 2340  # pixels; an A4 page at 200 dpi, which leaves room for the reply in the context
+IMAGE_TOKENS = 3000
 # Servers are local, so a system proxy must not intercept the calls.
 _OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -38,7 +53,16 @@ def load_env(path: Path) -> None:
             os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
 
 
-def _server_command(kind: str, model: Path, port: int) -> list[str]:
+@functools.lru_cache
+def _has_gpu(server: str) -> bool:
+    try:
+        listed = subprocess.run([server, "--list-devices"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return bool(re.search(r"^\s+\w+\d+: ", listed.stdout + listed.stderr, re.MULTILINE))
+
+
+def _server_command(kind: str, model: Path, port: int, vision: Path | None = None) -> list[str]:
     command = [
         os.environ.get("LLAMA_SERVER") or "llama-server",
         "--model", str(model), "--host", "127.0.0.1", "--port", str(port), "--parallel", "1",
@@ -50,6 +74,8 @@ def _server_command(kind: str, model: Path, port: int) -> list[str]:
             "--embeddings", "--pooling", "last", "--device", "none",
             "--ctx-size", "2048", "--batch-size", "2048", "--ubatch-size", "2048",
         ]
+    if vision:
+        command += ["--mmproj", str(vision)]
     return command + ["--ctx-size", os.environ.get("CTX_SIZE") or "8192"]
 
 
@@ -109,6 +135,42 @@ class LLM:
                 continue
         raise LLMError(f"chat model gave no complete JSON within {limit} tokens")
 
+    @functools.cached_property
+    def _vision(self) -> Path | None:
+        """The model part that reads images. Without a GPU a page takes minutes, so it is not used there."""
+        name = os.environ.get("VISION_FILE") or ""
+        path = ROOT / (os.environ.get("MODEL_DIR") or "models") / name
+        if not name or os.environ.get("LLM_BASE_URL") or not self.chat_model.startswith(name.split("-mmproj")[0]):
+            return None  # it only works with the chat model it was made for
+        return path if path.is_file() and _has_gpu(os.environ.get("LLAMA_SERVER") or "llama-server") else None
+
+    @property
+    def read_image(self) -> Callable[[Image], str] | None:
+        """Copies the text of an image, or None when only OCR is available."""
+        return self._read_image if self._vision else None
+
+    def _read_image(self, image: Image) -> str:
+        image = image.convert("RGB")
+        image.thumbnail((IMAGE_SIDE, IMAGE_SIDE))
+        buffer = io.BytesIO()
+        image.save(buffer, "PNG")
+        url = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
+        reply = self._post("chat", "/v1/chat/completions", {
+            "messages": [{"role": "user", "content": [
+                {"type": "image_url", "image_url": {"url": url}}, {"type": "text", "text": IMAGE_PROMPT},
+            ]}],
+            "temperature": 0, "seed": 0, "max_tokens": IMAGE_TOKENS, "cache_prompt": False,
+            "chat_template_kwargs": {"enable_thinking": False},
+        })
+        try:
+            choice = reply["choices"][0]
+            text = choice["message"]["content"].strip()
+        except (AttributeError, KeyError, IndexError, TypeError) as exc:
+            raise LLMError(f"unexpected reply for an image: {exc!r}") from exc
+        if choice.get("finish_reason") == "length":
+            raise LLMError(f"image text did not end within {IMAGE_TOKENS} tokens")
+        return "" if text == "NO TEXT" else text
+
     def embed(self, texts: list[str], query: bool = False) -> np.ndarray:
         if query:
             texts = [QUERY_PREFIX + text for text in texts]
@@ -166,7 +228,7 @@ class LLM:
         with open(log_path, "wb") as log:
             try:
                 process = subprocess.Popen(
-                    _server_command(kind, model, port), stdout=log, stderr=subprocess.STDOUT
+                    _server_command(kind, model, port, self._vision if kind == "chat" else None), stdout=log, stderr=subprocess.STDOUT
                 )
             except OSError as exc:
                 raise LLMError(f"cannot run llama-server, check LLAMA_SERVER: {exc}") from exc

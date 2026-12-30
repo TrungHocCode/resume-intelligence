@@ -79,11 +79,15 @@ def chunk_pages(resume_id: str, pages: list[Page], size: int = 200, overlap: int
                 pieces.append((section, start, cut))
                 start = cut
             if heading:
+                if heading == "picture" and section != "picture":
+                    before_picture = section, lines_in, employer_above
                 section, lines_in, employer_above = heading, 0, None
             else:
                 lines_in += 1
             above = line
         pieces.append((section, start, len(page.text)))
+        if section == "picture":  # it stands at the end of a page, inside whatever goes on after it
+            section, lines_in, employer_above = before_picture
         # A heading without text joins the next piece: its first job, or in mixed columns the next heading.
         for i in range(len(pieces) - 1, 0, -1):
             (name, begin, end), (after, _, last) = pieces[i - 1:i + 1]
@@ -198,7 +202,7 @@ def _warn(name: str, reason: object) -> None:
     print(f"  warning: {name}: {reason}", file=sys.stderr)
 
 
-def _read_extracted(input: Path, store: Path) -> dict[str, tuple[dict, list[Page]]]:
+def _read_extracted(input: Path, store: Path, llm: LLM) -> dict[str, tuple[dict, list[Page]]]:
     found = {}
     for path in sorted(input.glob("*.json")):
         try:
@@ -215,7 +219,7 @@ def _read_extracted(input: Path, store: Path) -> dict[str, tuple[dict, list[Page
             if not original.is_file():
                 original = input / source["file"]
             try:
-                pages = load_document(original, store)
+                pages = load_document(original, store, llm.read_image)
             except LoadError as exc:
                 _warn(path.name, f"skipped, its resume cannot be read: {exc}")
                 continue
@@ -224,7 +228,7 @@ def _read_extracted(input: Path, store: Path) -> dict[str, tuple[dict, list[Page
 
 
 def build_index(input: Path, store: Path, llm: LLM) -> Index:
-    resumes = _read_extracted(input, store)
+    resumes = _read_extracted(input, store, llm)
     known = {record["source"]["sha256"] for record, _ in resumes.values()}
     raw = {
         rid: path for rid, path in list_resumes(input).items()
@@ -234,7 +238,7 @@ def build_index(input: Path, store: Path, llm: LLM) -> Index:
         llm.count_tokens("ready?")  # a broken model setup stops here, not once per resume
     for resume_id, path in raw.items():
         try:
-            pages = load_document(path, store)
+            pages = load_document(path, store, llm.read_image)
         except LoadError as exc:
             _warn(path.name, f"skipped: {exc}")
             continue
@@ -289,7 +293,10 @@ def load_index(store: Path, llm: LLM) -> Index:
         )
     return Index(
         records=data["records"],
-        pages={rid: [Page(**page) for page in pages] for rid, pages in data["pages"].items()},
+        pages={
+            rid: [Page(**{key: tuple(value) if isinstance(value, list) else value for key, value in page.items()}) for page in pages]
+            for rid, pages in data["pages"].items()
+        },
         chunks=[Chunk(**chunk) for chunk in data["chunks"]],
         vectors=vectors,
     )

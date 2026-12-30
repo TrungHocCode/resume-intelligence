@@ -156,3 +156,28 @@ The VLM is better on words but fails more quietly. It left out a whole column of
 **Limits:** the scans are simulated and the author made them, the Vietnamese group has 5 pages, and
 RapidOCR was used with its default model, which is not made for Vietnamese. A Vietnamese OCR model was not tried.
 Effects on extraction and answers were not measured.
+
+## The two readers combined
+
+**Change:** with a GPU, the vision model reads scans and pictures inside PDFs, and OCR checks its numbers. Without one, OCR
+reads alone, as before. Pictures inside PDFs were ignored until now, in both cases.
+
+**Do the warnings work?** Clean images from the test above, and 17 of them shrunk to about 90 and 66 dpi (one run):
+
+| Images | With a wrong or lost number | Of these, warned | Warned although all numbers were right |
+|---|---|---|---|
+| 27 clean | 0 | - | 1 |
+| 17 at 90 dpi | 2 | 2 | 5 |
+| 17 at 66 dpi | 9 | 9 | 6 |
+
+22 of the 24 wrong numbers were named in the warning. Single digits are not checked, and wrong words are not noticed at all.
+The rule was written after seeing 6 of these pages fail, so this is not a test on unseen data.
+
+| First set, reuse off | F1, scans | F1, all | Correct answers | Citation accuracy | Wrong refusals | Seconds per resume |
+|---|---|---|---|---|---|---|
+| [6 OCR only](6_columns_no_reuse.json) | 0.957 | 0.974 | 45/51 | 0.731 | 1 | 12.9 |
+| [8 Combined](8_combined_no_reuse.json) | 0.979 | 0.980 | 46/51 | 0.819 | 2 | 19.9 |
+
+The answers did not really change: the gap is one, and the first set has no Vietnamese scans or poor images, where the change
+matters most. The first version checked only the quotes. In a trial chat it gave a wrong year without a warning, because the
+quote left the date out; the answer text is now checked too.

@@ -10,7 +10,7 @@ from src.load import Page
 def chat(tmp_path, monkeypatch, capsys, llm, record):
     """Types the given lines into the chat and returns what it prints."""
     (tmp_path / "ann.pdf").write_text("x")
-    pages = lambda path, store: [Page(1, "Ann Lee\nWelder at Acme", "text")]  # noqa: E731
+    pages = lambda path, store, read_image: [Page(1, "Ann Lee\nWelder at Acme", "text")]  # noqa: E731
     monkeypatch.setattr("src.extract.load_document", pages)
     monkeypatch.setattr("src.index.load_document", pages)
     monkeypatch.setattr(run, "STORE", tmp_path / "store")

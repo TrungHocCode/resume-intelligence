@@ -126,7 +126,7 @@ def setup(tmp_path, monkeypatch, llm, record):
     files = {name: tmp_path / f"{name}.pdf" for name in texts}
     for name, path in files.items():
         path.write_text(name)
-    pages = lambda path, store: [Page(1, texts[path.stem], "text")]  # noqa: E731
+    pages = lambda path, store, read_image: [Page(1, texts[path.stem], "text")]  # noqa: E731
     monkeypatch.setattr("src.extract.load_document", pages)
     monkeypatch.setattr("src.index.load_document", pages)
     monkeypatch.setattr(evaluate, "RESUMES", tmp_path)

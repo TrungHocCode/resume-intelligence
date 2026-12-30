@@ -1,14 +1,11 @@
-"""Compare OCR with a vision language model on the same images. Needs the image part of the model:
+"""Compare OCR with a vision language model on the same images. Needs a GPU and VISION_FILE in .env:
 
-    python scripts/compare_readers.py <browser.exe> <mmproj.gguf> experiments/7_ocr_or_vlm.json
+    python scripts/compare_readers.py <browser.exe> experiments/7_ocr_or_vlm.json
 
 Groups: our scans and photos, Vietnamese scans (scripts/vietnamese.txt), and pictures that hold text or none.
 """
 
-import base64
-import io
 import json
-import os
 import re
 import sys
 import tempfile
@@ -27,11 +24,6 @@ from src.llm import LLM  # noqa: E402
 from src.load import _boxes_to_text, list_resumes, ocr_boxes, order_boxes  # noqa: E402
 
 DATA = HERE.parent / "data"
-PROMPT = (
-    "Copy all text in this image exactly as it is written, line by line. Keep every accent, number and spelling "
-    "mistake. Read one column completely before the next. Do not translate, correct, explain or add anything. "
-    "If the image has no text, answer only: NO TEXT"
-)
 # Pictures as they appear inside resumes: (name, style, lines). The last two hold no text.
 PICTURES = [
     ("certificate", "border:3mm double #b08d2f;text-align:center;font-family:'Times New Roman';padding:8mm",
@@ -94,28 +86,13 @@ def read_ocr(image: Image.Image) -> str:
     return _boxes_to_text(order_boxes(ocr_boxes(image), float(image.width)))
 
 
-def read_vlm(image: Image.Image, llm: LLM) -> str:
-    buffer = io.BytesIO()
-    image.save(buffer, "PNG")
-    url = "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
-    reply = llm._post("chat", "/v1/chat/completions", {
-        "messages": [{"role": "user", "content": [
-            {"type": "image_url", "image_url": {"url": url}}, {"type": "text", "text": PROMPT}]}],
-        "temperature": 0, "seed": 0, "max_tokens": 3000, "cache_prompt": False,
-        "chat_template_kwargs": {"enable_thinking": False},
-    })
-    text = reply["choices"][0]["message"]["content"].strip()
-    return "" if text == "NO TEXT" else text
-
-
-def main(browser: str, mmproj: str, output: str) -> None:
-    os.environ["LLAMA_ARG_MMPROJ"] = mmproj
+def main(browser: str, output: str) -> None:
     rows = []
     with LLM() as llm:
         todo = samples(browser)
-        read_ocr(todo[0][2][0]), read_vlm(todo[-1][2][0], llm)  # so that loading is not timed
+        read_ocr(todo[0][2][0]), llm.read_image(todo[-1][2][0])  # so that loading is not timed
         for group, name, images, truth in todo:
-            for reader, read in (("ocr", read_ocr), ("vlm", lambda image: read_vlm(image, llm))):
+            for reader, read in (("ocr", read_ocr), ("vlm", llm.read_image)):
                 start = time.perf_counter()
                 text = "\n".join(map(read, images))
                 seconds = time.perf_counter() - start

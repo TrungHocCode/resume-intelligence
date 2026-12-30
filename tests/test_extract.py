@@ -18,6 +18,7 @@ EMPTY = {"name": None, "email": None, "phone": None, "education": [], "experienc
 class FakeLLM:
     chat_model = "fake"
     ctx_size = 8192
+    read_image = None
 
     def __init__(self, *replies):
         self.replies, self.prompts = list(replies), []
@@ -38,7 +39,7 @@ def resume(monkeypatch, tmp_path):
     """Makes a resume file whose pages have the given texts."""
 
     def make(*texts):
-        monkeypatch.setattr(extract, "load_document", lambda path, store: [
+        monkeypatch.setattr(extract, "load_document", lambda path, store, read_image: [
             Page(i, text, "text") for i, text in enumerate(texts, 1)])
         path = tmp_path / "maya.pdf"
         path.write_bytes(b"content")

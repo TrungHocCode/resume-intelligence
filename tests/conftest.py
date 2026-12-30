@@ -14,6 +14,7 @@ class FakeLLM:
     chat_model = "fake-chat"
     embed_model = "fake-embed"
     ctx_size = 8192
+    read_image = None
 
     def __init__(self):
         self.replies, self.prompts, self.embedded = [], [], []

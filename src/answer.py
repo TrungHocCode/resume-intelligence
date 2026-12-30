@@ -216,7 +216,34 @@ def _cite(proofs: list[tuple[str, str]], index: Index) -> list[dict]:
     return citations
 
 
+def _used(printed: str, quotes: str, answer: str) -> bool:
+    """The answer may say "March 2021" for a printed 03/2021, and its quote may leave the date out."""
+    return printed in quotes or printed in answer or any(year in answer for year in re.findall(r"\d{4}", printed))
+
+
+def with_doubts(result: dict, question: str, index: Index) -> dict:
+    """Say so when an answer rests on a number that only one of the two image readers saw."""
+    notes = []
+    if result["answerable"]:
+        for resume_id, number in dict.fromkeys((c["resume_id"], c["page"]) for c in result["citations"]):
+            page = next(page for page in index.pages[resume_id] if page.number == number)
+            quotes = " ".join(c["quote"] for c in result["citations"] if (c["resume_id"], c["page"]) == (resume_id, number))
+            if unsure := [printed for printed in page.unsure if _used(printed, quotes, result["answer"])]:
+                other = f" (a second reader saw {', '.join(page.unread)})" if page.unread else ""
+                notes.append(f"{resume_id}, page {number} is an image, and {', '.join(unsure)} may be misread{other}.")
+    else:
+        notes = [
+            f"{resume_id}, page {page.number} is an image, and a second reader saw {', '.join(page.unread)} there."
+            for resume_id in index.named_in(question) for page in index.pages[resume_id] if page.unread
+        ]
+    return {**result, "answer": "\nCheck the original: ".join([result["answer"], *notes])}
+
+
 def answer_question(id: object, question: str, index: Index, llm: LLM, job: str = "") -> dict:
+    return with_doubts(_answer(id, question, index, llm, job), question, index)
+
+
+def _answer(id: object, question: str, index: Index, llm: LLM, job: str) -> dict:
     if filtered := filter_answer(question, index, llm):
         answer, proofs = filtered
         # Columns can tear a job or degree apart in the text; its first part, the title, still proves it.

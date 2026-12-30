@@ -132,7 +132,7 @@ def local_model(monkeypatch, tmp_path):
 def test_server_is_stopped_after_an_exception(monkeypatch, local_model):
     monkeypatch.setattr(
         llm_module, "_server_command",
-        lambda kind, model, port: [sys.executable, "-c", FAKE_SERVER, str(port)],
+        lambda kind, model, port, vision=None: [sys.executable, "-c", FAKE_SERVER, str(port)],
     )
     with pytest.raises(LLMError):
         with LLM() as llm:
@@ -147,7 +147,7 @@ def test_server_is_stopped_after_an_exception(monkeypatch, local_model):
 def test_server_that_dies_at_startup_is_reported(monkeypatch, local_model):
     monkeypatch.setattr(
         llm_module, "_server_command",
-        lambda kind, model, port: [sys.executable, "-c", "raise SystemExit('bad flag')"],
+        lambda kind, model, port, vision=None: [sys.executable, "-c", "raise SystemExit('bad flag')"],
     )
     with LLM() as llm, pytest.raises(LLMError, match="bad flag"):
         llm.chat_json("s", "u", SCHEMA, 100)
@@ -174,7 +174,7 @@ def test_crashed_server_is_restarted_once_per_request(monkeypatch, local_model, 
     starts = tmp_path / "starts"
     monkeypatch.setattr(
         llm_module, "_server_command",
-        lambda kind, model, port: [sys.executable, "-c", CRASHES_ONCE, str(port), str(starts), str(crashes)],
+        lambda kind, model, port, vision=None: [sys.executable, "-c", CRASHES_ONCE, str(port), str(starts), str(crashes)],
     )
     with LLM() as llm:
         if crashes == 2:
@@ -210,3 +210,43 @@ def test_real_chat_and_embeddings():
         assert query @ engineer > query @ chef
         processes = list(llm._processes.values())
     assert len(processes) == 2 and all(p.poll() is not None for p in processes)
+
+
+@pytest.fixture
+def vision(monkeypatch, tmp_path):
+    for name in ("Qwen3.5-4B-mmproj-F16.gguf",):
+        (tmp_path / name).write_bytes(b"")
+    monkeypatch.setattr(llm_module, "load_env", lambda path: None)
+    monkeypatch.setattr(llm_module, "_has_gpu", lambda server: True)
+    for key, value in {"MODEL_DIR": str(tmp_path), "VISION_FILE": "Qwen3.5-4B-mmproj-F16.gguf",
+                       "CHAT_MODEL": "Qwen3.5-4B-Q4_K_M.gguf", "LLM_BASE_URL": ""}.items():
+        monkeypatch.setenv(key, value)
+    return monkeypatch
+
+
+def test_images_are_read_with_a_gpu(vision):
+    assert LLM().read_image
+
+
+@pytest.mark.parametrize("key, value", [
+    ("VISION_FILE", ""), ("VISION_FILE", "Qwen3.5-4B-mmproj-gone.gguf"),
+    ("CHAT_MODEL", "Qwen3.5-0.8B-Q4_K_M.gguf"), ("LLM_BASE_URL", "http://127.0.0.1:1"),
+])
+def test_images_are_left_to_ocr_when_the_vision_part_does_not_fit(vision, key, value):
+    vision.setenv(key, value)
+    assert LLM().read_image is None
+
+
+def test_images_are_left_to_ocr_without_a_gpu(vision):
+    vision.setattr(llm_module, "_has_gpu", lambda server: False)
+    assert LLM().read_image is None
+
+
+@pytest.mark.parametrize("listed, expected", [
+    ("Available devices:\n  CUDA0: NVIDIA GeForce RTX 4050 (6140 MiB, 5075 MiB free)\n", True),
+    ("Available devices:\n", False), ("error: invalid argument: --list-devices\n", False),
+])
+def test_gpu_is_found_in_the_device_list(monkeypatch, listed, expected):
+    run = lambda *args, **kwargs: type("Done", (), {"stdout": listed, "stderr": ""})  # noqa: E731
+    monkeypatch.setattr(llm_module.subprocess, "run", run)
+    assert llm_module._has_gpu.__wrapped__("llama-server") is expected

@@ -199,6 +199,36 @@
             "string",
             "null"
           ]
+        },
+        "numbers_to_check": {
+          "type": "array",
+          "description": "Only for images, when two readers disagree. unsure: numbers used here that OCR did not see. unread: numbers only OCR saw",
+          "items": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "unsure": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unread": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "page",
+              "unsure",
+              "unread"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [

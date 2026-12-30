@@ -4,21 +4,25 @@ import hashlib
 import json
 import os
 import re
+import sys
 import tempfile
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Callable
 
 import fitz
 import numpy as np
 from PIL import Image, ImageOps
+
+from src.llm import LLMError
 
 
 # A heading is a line made only of these words, with at least one from the first group.
 _TOPICS = (
     "experience|employment|history|background|education|qualifications?|skills?|projects?|certifications?|certificates?|"
     "licen[cs]es?|languages?|summary|profile|objective|about|contact|awards?|honou?rs?|achievements?|publications?|talks?|"
-    "interests?|hobbies|activities|volunteering|community|references?|courses?|training|strengths|expertise|leadership|competenc(?:ies|e)"
+    "picture|interests?|hobbies|activities|volunteering|community|references?|courses?|training|strengths|expertise|leadership|competenc(?:ies|e)"
 )
 _EXTRAS = (
     "work|professional|career|academic|technical|key|core|selected|personal|relevant|other|additional|volunteer|"
@@ -40,7 +44,9 @@ class Box:
 class Page:
     number: int
     text: str
-    method: str
+    method: str  # "text", "ocr" or "vlm"
+    unsure: tuple[str, ...] = ()  # numbers the vision model read in an image and OCR did not
+    unread: tuple[str, ...] = ()  # numbers OCR read there and the vision model did not
 
 
 class LoadError(Exception):
@@ -49,7 +55,7 @@ class LoadError(Exception):
 
 _OCR_ENGINE = None
 _SPACES = {9, 10, 13, 32, 160}
-READER = 3  # raise it when the text read from a file changes, so that saved pages are read again
+READER = 4  # raise it when the text read from a file changes, so that saved pages are read again
 # In font heights. LaTeX writes no space characters: its words are about 0.28 apart, 0.2 in a tight
 # line. The letters of a spaced-out heading are about 0.1 apart.
 _WORD_GAP = 0.17
@@ -334,7 +340,78 @@ def _visible_char_count(boxes: list[Box]) -> int:
     return sum(1 for box in boxes for char in box.text if not char.isspace())
 
 
-def _load_pdf(path: Path) -> list[Page]:
+def _numbers(text: str) -> dict[str, tuple[str, int]]:
+    """Digits of each number -> (as printed, how often). Spaces inside a phone number do not matter."""
+    found: dict[str, tuple[str, int]] = {}
+    for match in re.finditer(r"\d(?:[ .,/()]*\d)*", text):
+        digits = re.sub(r"\D", "", match.group())
+        found[digits] = found.get(digits, (match.group(), 0))[0], found.get(digits, ("", 0))[1] + 1
+    return found
+
+
+def number_doubts(text: str, other: str) -> list[str]:
+    """Numbers in `text` that a second reading of the same image does not confirm.
+
+    shortcut: skips single digits, which OCR often makes out of bullets; revisit if they matter.
+    """
+    ours, theirs = _numbers(text), _numbers(other)
+    unmatched = [digits for digits, (_, count) in theirs.items() if count > ours.get(digits, ("", 0))[1]]
+    return [
+        printed for digits, (printed, count) in ours.items()
+        if len(digits) > 1 and count > theirs.get(digits, ("", 0))[1]
+        and not any(digits in longer for longer in unmatched)  # one reader joined two numbers
+    ]
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"[^\W\d_]{3,}", text)
+
+
+ReadImage = Callable[[Image.Image], str]
+
+
+def _read_image(image: Image.Image, read_image: ReadImage | None, number: int) -> Page:
+    """The vision model reads better, above all accents, but its mistakes look right. So OCR checks its numbers."""
+    ocr = _boxes_to_text(order_boxes(ocr_boxes(image), float(image.width)))
+    if read_image and _words(ocr):  # a photo or an empty page has nothing to read
+        try:
+            text = read_image(image)
+        except LLMError as exc:
+            print(f"  warning: the vision model could not read an image, OCR is used: {exc}", file=sys.stderr)
+            text = ""
+        if len(text.split()) >= len(ocr.split()) / 2:
+            return Page(number, text, "vlm", tuple(number_doubts(text, ocr)), tuple(number_doubts(ocr, text)))
+    return Page(number, ocr, "ocr")
+
+
+def _pictures(page: fitz.Page, boxes: list[Box]) -> list[Image.Image]:
+    """Pictures large enough to hold text, without backgrounds that the page's own text lies on."""
+    found = []
+    for info in page.get_image_info():
+        area = fitz.Rect(info["bbox"]) & page.rect
+        if area.width < 60 or area.height < 30:
+            continue
+        if any(area.contains(fitz.Point((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2)) for b in boxes):
+            continue
+        pix = page.get_pixmap(dpi=200, clip=area, colorspace=fitz.csRGB, alpha=False)
+        found.append(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
+    return found
+
+
+def _add_pictures(page: Page, pictures: list[Image.Image], read_image: ReadImage | None) -> Page:
+    for picture in pictures:
+        read = _read_image(picture, read_image, page.number)
+        if len(_words(read.text)) < 2:
+            continue
+        page = Page(
+            page.number, f"{page.text}\n\nPicture:\n{read.text}", page.method,
+            page.unsure + read.unsure, page.unread + read.unread,
+        )
+    return page
+
+
+def _load_pdf(path: Path, read_image: ReadImage | None = None) -> tuple[list[Page], bool]:
+    """The pages, and whether any of them needed an image to be read."""
     try:
         doc = fitz.open(path)
     except Exception as exc:
@@ -346,26 +423,26 @@ def _load_pdf(path: Path) -> list[Page]:
         if doc.page_count == 0:
             raise LoadError(f"{path}: PDF has no pages")
 
-        pages = []
+        pages, images = [], False
         for index in range(doc.page_count):
             page = doc.load_page(index)
             boxes = _pdf_line_boxes(page)
             if _visible_char_count(boxes) >= 50:
-                ordered = order_boxes(boxes, float(page.cropbox.width))
-                method = "text"
+                text = _boxes_to_text(order_boxes(boxes, float(page.cropbox.width)))
+                pictures = _pictures(page, boxes)
+                images = images or bool(pictures)
+                pages.append(_add_pictures(Page(index + 1, text, "text"), pictures, read_image))
             else:
                 pix = page.get_pixmap(dpi=200, colorspace=fitz.csRGB, alpha=False)
                 image = Image.frombytes(
                     "RGB", (pix.width, pix.height), pix.samples
                 )
-                ocr_result = ocr_boxes(image)
-                if ocr_result:
-                    ordered = order_boxes(ocr_result, float(image.width))
-                else:
-                    ordered = order_boxes(boxes, float(page.cropbox.width))
-                method = "ocr"
-            pages.append(Page(index + 1, _boxes_to_text(ordered), method))
-        return pages
+                images = True
+                read = _read_image(image, read_image, index + 1)
+                if not read.text:
+                    read = Page(index + 1, _boxes_to_text(order_boxes(boxes, float(page.cropbox.width))), "ocr")
+                pages.append(read)
+        return pages, images
     except LoadError:
         raise
     except Exception as exc:
@@ -374,7 +451,7 @@ def _load_pdf(path: Path) -> list[Page]:
         doc.close()
 
 
-def _load_image(path: Path) -> list[Page]:
+def _load_image(path: Path, read_image: ReadImage | None = None) -> list[Page]:
     try:
         with Image.open(path) as image:
             image.load()
@@ -384,9 +461,7 @@ def _load_image(path: Path) -> list[Page]:
         raise LoadError(f"{path}: cannot read image") from exc
 
     try:
-        boxes = ocr_boxes(rgb)
-        ordered = order_boxes(boxes, float(rgb.width))
-        return [Page(1, _boxes_to_text(ordered), "ocr")]
+        return [_read_image(rgb, read_image, 1)]
     except Exception as exc:
         raise LoadError(f"{path}: OCR failed") from exc
 
@@ -399,10 +474,13 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _read_cache(cache_path: Path) -> list[Page] | None:
+def _read_cache(cache_path: Path, vision: bool | None = None) -> list[Page] | None:
+    """Saved pages. `vision` asks for images read with (True) or without (False) the vision model."""
     try:
         data = json.loads(cache_path.read_text(encoding="utf-8"))
         if data.get("reader") != READER:
+            return None
+        if None not in (vision, data["vision"]) and vision != data["vision"]:
             return None
         raw_pages = data["pages"]
         if not isinstance(raw_pages, list):
@@ -415,23 +493,21 @@ def _read_cache(cache_path: Path) -> list[Page] | None:
             if (
                 not isinstance(number, int)
                 or not isinstance(text, str)
-                or method not in ("text", "ocr")
+                or method not in ("text", "ocr", "vlm")
             ):
                 return None
-            pages.append(Page(number, text, method))
+            pages.append(Page(number, text, method, tuple(item["unsure"]), tuple(item["unread"])))
         return pages
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return None
 
 
-def _write_cache(cache_path: Path, pages: list[Page]) -> None:
+def _write_cache(cache_path: Path, pages: list[Page], vision: bool | None) -> None:
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "reader": READER,
-        "pages": [
-            {"number": page.number, "text": page.text, "method": page.method}
-            for page in pages
-        ]
+        "vision": vision,  # null: the file has no images to read
+        "pages": [asdict(page) for page in pages],
     }
     data = json.dumps(payload, ensure_ascii=False, indent=2)
     fd, temp_name = tempfile.mkstemp(
@@ -453,7 +529,7 @@ def cached_pages(store: Path, digest: str) -> list[Page] | None:
     return _read_cache(store / "pages" / f"{digest}.json")
 
 
-def load_document(path: Path, store: Path) -> list[Page]:
+def load_document(path: Path, store: Path, read_image: ReadImage | None = None) -> list[Page]:
     path = Path(path)
     store = Path(store)
     try:
@@ -467,19 +543,19 @@ def load_document(path: Path, store: Path) -> list[Page]:
     except OSError as exc:
         raise LoadError(f"{path}: cannot read file") from exc
     cache_path = store / "pages" / f"{digest}.json"
-    cached = _read_cache(cache_path)
+    cached = _read_cache(cache_path, vision=read_image is not None)
     if cached is not None:
         return cached
 
     suffix = path.suffix.lower()
     if suffix == ".pdf":
-        pages = _load_pdf(path)
+        pages, images = _load_pdf(path, read_image)
     elif suffix in (".jpg", ".jpeg", ".png"):
-        pages = _load_image(path)
+        pages, images = _load_image(path, read_image), True
     else:
         raise LoadError(f"{path}: unsupported file type")
 
-    _write_cache(cache_path, pages)
+    _write_cache(cache_path, pages, vision=read_image is not None if images else None)
     return pages
 
 

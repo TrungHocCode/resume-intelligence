@@ -50,7 +50,7 @@ python -m venv .venv
 cp .env.example .env                           # then set LLAMA_SERVER and MODEL_DIR
 ```
 
-Download the three model files linked below into `MODEL_DIR`, then run the same `python run.py ...`
+Download the chat, search and, for a GPU, image model files linked below into `MODEL_DIR`, then run the same `python run.py ...`
 commands with that Python. On Windows without a GPU use Docker: the Windows llama.cpp build we tried
 crashes at random when it runs the chat model on the CPU ([details](docs/speed-check.md)).
 
@@ -85,7 +85,13 @@ absence ("None of the 20 resumes match"). Years of work are counted up to today.
 | Extraction and answers | [Qwen3.5 4B, Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) | 2.7 GB | Apache 2.0 |
 | Faster option | [Qwen3.5 0.8B, Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF) | 0.5 GB | Apache 2.0 |
 | Search | [Qwen3 Embedding 0.6B, Q8_0](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) | 0.6 GB | Apache 2.0 |
+| Scans and pictures, with a GPU only | [Image part of Qwen3.5 4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) (`mmproj-F16.gguf`, saved as `Qwen3.5-4B-mmproj-F16.gguf`) | 0.7 GB | Apache 2.0 |
 | OCR | PP-OCRv6 small, inside the `rapidocr` package | 0.03 GB | Apache 2.0 |
+
+**Scans and pictures inside PDFs.** With a GPU, the 4B model reads the image and OCR checks its numbers. The model is far
+better at accents, but it can write a wrong year that looks right. When the two disagree, `extract` names the numbers
+(`source.numbers_to_check` in the JSON) and an answer that uses one ends with "Check the original". Single digits and wrong words
+are not checked. Without a GPU, with the 0.8B model, or in Docker, OCR reads alone and Vietnamese accents are often lost.
 
 To use the faster option, add `-e CHAT_MODEL=Qwen3.5-0.8B-Q4_K_M.gguf`. It makes more mistakes.
 All settings are in [.env.example](.env.example).

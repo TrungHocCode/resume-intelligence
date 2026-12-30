@@ -107,12 +107,17 @@ def _ask_model(pages: list[Page], llm: LLM) -> dict:
     return merge_records([ask(part) for part in parts if part.strip()])
 
 
-def _source(path: Path, digest: str | None) -> dict:
-    return {"file": path.name, "path": str(path.resolve()), "sha256": digest}
+def _source(path: Path, digest: str | None, pages: list[Page] = ()) -> dict:
+    source = {"file": path.name, "path": str(path.resolve()), "sha256": digest}
+    doubts = [
+        {"page": page.number, "unsure": list(page.unsure), "unread": list(page.unread)}
+        for page in pages if page.unsure or page.unread
+    ]
+    return {**source, "numbers_to_check": doubts} if doubts else source
 
 
 def extract_resume(path: Path, llm: LLM, store: Path) -> dict:
-    pages = load_document(path, store)
+    pages = load_document(path, store, llm.read_image)
     text = "\n\n".join(page.text for page in pages)
     if not text.strip():
         raise LoadError(f"{path}: no text found")
@@ -126,7 +131,7 @@ def extract_resume(path: Path, llm: LLM, store: Path) -> dict:
         record = _ask_model(pages, llm)
         _drop_invented_contacts(record, text)
         _write_json(cache, record)
-    return {**record, "source": _source(path, file_sha256(path))}
+    return {**record, "source": _source(path, file_sha256(path), pages)}
 
 
 def _write_json(path: Path, data: dict) -> None:
@@ -143,6 +148,11 @@ def extract_dir(input: Path, output: Path, llm: LLM, store: Path) -> int:
         try:
             record = extract_resume(path, llm, store)
             done += 1
+            for doubt in record["source"].get("numbers_to_check", []):
+                print(
+                    f"  check page {doubt['page']}, an image: only one of two readers saw "
+                    f"{', '.join(doubt['unsure'] + doubt['unread'])}", file=sys.stderr,
+                )
         except (LoadError, LLMError) as exc:
             print(f"  warning: {path.name} gives an empty record: {exc}", file=sys.stderr)
             try:
