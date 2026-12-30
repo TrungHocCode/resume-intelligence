@@ -125,3 +125,34 @@ without digits, and most of its lines do not stand on a row of the main text.
   q69 became wrong: a missing person, a wrong refusal, and an extra person. Two or three answers are within the noise above.
 - Checked on 24 sidebar pages made for this test (6 texts, widths 24 to 38 mm, left and right, 4 fonts), which
   were not used to choose the rule: all 24 read in the right order. A sidebar without a known heading still gets mixed.
+
+## OCR or a vision language model for images
+
+**Question:** should scans go to Qwen3.5 4B, which can read images with a 672 MB extra file, instead of RapidOCR?
+Both got the same 28 images ([all output](7_ocr_or_vlm.json), `scripts/compare_readers.py`). *Missing* counts true words
+that are not in the output, ignoring upper case but not accents. The product was not changed for this test.
+
+| Images | True words | OCR missing | VLM missing | OCR s/page | VLM s/page, GPU |
+|---|---|---|---|---|---|
+| 13 scans and photos, English | 1408 | 13 (0.9%) | **0** | 2.9 | 9.1 |
+| 5 scans with Vietnamese | 521 | 160 (31%) | **3 (0.6%)** | 2.6 | 8.3 |
+| 10 pictures (certificates, badges, 2 without text) | 125 | 11 (8.8%) | **2 (1.6%)** | 0.8 | 1.2 |
+
+**On a CPU** the VLM took 228 s and 143 s for one page (2 pages timed) and 20 s for a certificate.
+
+**The VLM rewrites.** All 5 of its wrong words look like real text: it corrected two typos on purpose left in a certificate,
+turned "Cần Thơ and Vĩnh Long" into "Cần Thơ và Vĩnh Long", and changed the name Bạch Đằng to Bách Đẳng.
+
+**Poor images.** Six pages were shrunk and saved as low-quality JPEG (one run, throwaway script):
+
+| Size | True words | OCR missing | VLM missing | True numbers | OCR numbers lost or wrong | VLM numbers lost or wrong |
+|---|---|---|---|---|---|---|
+| 90 dpi | 659 | 60 | 14 | 98 | 3 | 8 |
+| 66 dpi | 659 | 231 | 26 | 98 | 28 | 13 |
+
+The VLM is better on words but fails more quietly. It left out a whole column of dates twice, once at 90 dpi, and at
+66 dpi it wrote 2023 for 2025 and 2019 for 2020. OCR errors such as "z0z1" are easy to spot; these are not.
+
+**Limits:** the scans are simulated and the author made them, the Vietnamese group has 5 pages, and
+RapidOCR was used with its default model, which is not made for Vietnamese. A Vietnamese OCR model was not tried.
+Effects on extraction and answers were not measured.

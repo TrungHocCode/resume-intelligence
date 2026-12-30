@@ -1,8 +1,8 @@
-"""Create the fictional resumes in data/resumes and data/finance. Needs Microsoft Edge or Chrome to print the pages.
+"""Create the fictional resumes in data/resumes, data/finance and data/vietnamese. Needs Microsoft Edge or Chrome to print the pages.
 
     python scripts/make_resumes.py "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 
-Text format in scripts/resumes.txt and scripts/finance.txt:
+Text format in scripts/resumes.txt, finance.txt and vietnamese.txt:
     === id | layout | output | font     start of a resume
     # name   = headline   ~ contact line
     ## Title            section ("## > Title" puts it in the second column)
@@ -24,7 +24,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 HERE = Path(__file__).resolve().parent
-SETS = {"resumes.txt": HERE.parent / "data" / "resumes", "finance.txt": HERE.parent / "data" / "finance"}
+SETS = {"resumes.txt": HERE.parent / "data" / "resumes", "finance.txt": HERE.parent / "data" / "finance",
+        "vietnamese.txt": HERE.parent / "data" / "vietnamese"}
 
 BASE = """@page{size:A4;margin:0} *{box-sizing:border-box} body{margin:0;font-size:10.5pt;line-height:1.38;color:#222}
 .page{padding:15mm 16mm} h1{font-size:23pt;margin:0;line-height:1.15} .sub{font-size:12.5pt;margin:1mm 0}
@@ -173,6 +174,14 @@ def main(browser: str) -> None:
         make(browser, HERE / source, out)
 
 
+def print_pdf(browser: str, page: Path) -> Path:
+    pdf = page.with_suffix(".pdf")
+    subprocess.run(
+        [browser, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--user-data-dir={page.parent}/profile",
+         f"--print-to-pdf={pdf}", page.as_uri()], check=True, capture_output=True, timeout=90)
+    return pdf
+
+
 def make(browser: str, source: Path, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     blocks = re.split(r"^=== ", source.read_text(encoding="utf-8"), flags=re.M)[1:]
@@ -182,9 +191,7 @@ def make(browser: str, source: Path, out: Path) -> None:
             name, layout, kind, font = (part.strip() for part in first.split("|"))
             page, pdf = Path(folder, f"{name}.html"), Path(folder, f"{name}.pdf")
             page.write_text(to_html(lines, layout, font, kind), encoding="utf-8")
-            subprocess.run(
-                [browser, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--user-data-dir={folder}/profile",
-                 f"--print-to-pdf={pdf}", page.as_uri()], check=True, capture_output=True, timeout=90)
+            print_pdf(browser, page)
             write(out, name, kind, pdf.read_bytes(), font)
             print(name, kind, len(fitz.open(pdf)), "pages")
 

@@ -22,6 +22,10 @@ job, a referee's email, a name with Vietnamese accents, an email broken over two
 that format and one has a right sidebar. The seven text PDFs contain no space characters, as LaTeX files often
 do. The texts are in [scripts/finance.txt](../scripts/finance.txt). Making them needs the Windows Georgia font.
 
+**Vietnamese scans:** `vietnamese/` holds 5 fictional scans, photos and images, two of them fully in Vietnamese and three in
+English with Vietnamese names. They are used only to compare OCR with a vision model, so they have no labels: the true text is
+[scripts/vietnamese.txt](../scripts/vietnamese.txt).
+
 ## Labels
 
 - `labels/ie_gold.json`: fields of 15 resumes. 11 are `dev`; 4 are `test`, to be scored only at the end.
