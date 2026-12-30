@@ -42,6 +42,7 @@ def _server_command(kind: str, model: Path, port: int) -> list[str]:
     command = [
         os.environ.get("LLAMA_SERVER") or "llama-server",
         "--model", str(model), "--host", "127.0.0.1", "--port", str(port), "--parallel", "1",
+        "--cache-ram", "0",  # by default it keeps old prompts in up to 8 GB of memory
     ]
     if kind == "embed":
         # On CPU, so the chat model keeps all of the GPU memory.
@@ -121,7 +122,7 @@ class LLM:
     def count_tokens(self, text: str) -> int:
         return len(self._post("chat", "/tokenize", {"content": text})["tokens"])
 
-    def _post(self, kind: str, path: str, body: dict) -> dict:
+    def _post(self, kind: str, path: str, body: dict, retry: bool = True) -> dict:
         request = urllib.request.Request(
             self._url(kind) + path,
             data=json.dumps(body).encode(),
@@ -134,7 +135,20 @@ class LLM:
             detail = exc.read().decode(errors="replace")[:500]
             raise LLMError(f"{kind} model returned HTTP {exc.code}: {detail}") from exc
         except (OSError, ValueError) as exc:
+            if retry and self._forget_crashed(kind):
+                return self._post(kind, path, body, retry=False)
             raise LLMError(f"{kind} model request failed: {exc}") from exc
+
+    def _forget_crashed(self, kind: str) -> bool:
+        """True if our own server has died; the next request then starts a new one."""
+        if kind not in self._processes:
+            return False
+        try:
+            self._processes[kind].wait(timeout=5)  # the connection can break just before it exits
+        except subprocess.TimeoutExpired:
+            return False
+        self._urls[kind] = ""
+        return True
 
     def _url(self, kind: str) -> str:
         if not self._urls[kind]:

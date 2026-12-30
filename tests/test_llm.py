@@ -153,6 +153,37 @@ def test_server_that_dies_at_startup_is_reported(monkeypatch, local_model):
         llm.chat_json("s", "u", SCHEMA, 100)
 
 
+CRASHES_ONCE = """
+import http.server, json, os, sys
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200); self.end_headers()
+    def do_POST(self):
+        starts = open(sys.argv[2]).read()
+        if len(starts) <= int(sys.argv[3]):
+            os._exit(1)
+        self.send_response(200); self.end_headers(); self.wfile.write(json.dumps({"tokens": [1]}).encode())
+    def log_message(self, *a): pass
+open(sys.argv[2], "a").write("x")
+http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+"""
+
+
+@pytest.mark.parametrize("crashes", [1, 2])
+def test_crashed_server_is_restarted_once_per_request(monkeypatch, local_model, tmp_path, crashes):
+    starts = tmp_path / "starts"
+    monkeypatch.setattr(
+        llm_module, "_server_command",
+        lambda kind, model, port: [sys.executable, "-c", CRASHES_ONCE, str(port), str(starts), str(crashes)],
+    )
+    with LLM() as llm:
+        if crashes == 2:
+            with pytest.raises(LLMError):
+                llm.count_tokens("a")
+        assert llm.count_tokens("b") == 1
+    assert len(starts.read_text()) == crashes + 1
+
+
 def test_dotenv_does_not_override_real_environment(monkeypatch, tmp_path):
     env = tmp_path / ".env"
     env.write_text('# comment\nRI_TEST_A="from file"\nRI_TEST_B=from file\n', encoding="utf-8")
