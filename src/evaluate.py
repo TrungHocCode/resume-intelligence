@@ -14,9 +14,9 @@ from rapidfuzz import fuzz
 
 from src.answer import answer_question, top_chunks
 from src.extract import FIELDS, SCALARS, empty_record, extract_resume
-from src.index import Chunk, Index, build_index, strip_accents
+from src.index import Chunk, Index, build_index
 from src.llm import LLM, LLMError, ROOT
-from src.load import LoadError, list_resumes
+from src.load import list_resumes, LoadError, strip_accents
 
 RESUMES = ROOT / "data" / "resumes"
 STORE = ROOT / ".store" / "eval"  # its own store, so an evaluation never touches the user's index

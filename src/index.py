@@ -7,7 +7,6 @@ import math
 import os
 import re
 import sys
-import unicodedata
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -17,7 +16,7 @@ import numpy as np
 
 from src.extract import SCHEMA, empty_record, extract_resume
 from src.llm import LLM, LLMError
-from src.load import LoadError, Page, cached_pages, file_sha256, list_resumes, load_document
+from src.load import LoadError, Page, cached_pages, file_sha256, heading_name, list_resumes, load_document, strip_accents
 
 EMBED_CHARS = 4000  # keeps one chunk inside the embedding model's 2048-token window
 WORD = re.compile(r"[^\W_]+(?:'[^\W_]+)*")
@@ -35,17 +34,6 @@ class NoIndexError(Exception):
     pass
 
 
-# A heading is a line made only of these words, with at least one from the first group.
-_TOPICS = (
-    "experience|employment|history|background|education|qualifications?|skills?|projects?|certifications?|certificates?|"
-    "licen[cs]es?|languages?|summary|profile|objective|about|contact|awards?|honou?rs?|achievements?|publications?|talks?|"
-    "interests?|hobbies|activities|volunteering|community|references?|courses?|training|strengths|expertise|leadership|competenc(?:ies|e)"
-)
-_EXTRAS = (
-    "work|professional|career|academic|technical|key|core|selected|personal|relevant|other|additional|volunteer|"
-    "research|tools|and|&|me|of|my"
-)
-HEADING = re.compile(rf"(?=.*(?:{_TOPICS}))(?:{_TOPICS}|{_EXTRAS})+:?")
 JOBS = re.compile("experience|employment|history|professional background")
 MONTH = re.compile(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*", re.IGNORECASE)
 # "2015 - 2017" or "Mar 2020 – Present", on a line that also says what happened then.
@@ -62,21 +50,13 @@ class Chunk:
     section: str = ""
 
 
-def _heading(line: str) -> str:
-    """The section name if the line is a heading. PDF text can say "Educati on", so spaces are ignored."""
-    squeezed = "".join(strip_accents(line).lower().split())
-    if len(squeezed) > 50 or not HEADING.fullmatch(squeezed):
-        return ""
-    return " ".join(re.findall(f"{_TOPICS}|{_EXTRAS}", squeezed))
-
-
 def _starts_job(line: str) -> bool:
     dates = DATES.search(line)
     return bool(dates and re.search(r"[^\W\d_]{3}", MONTH.sub("", line[:dates.start()] + line[dates.end():])))
 
 
 def _can_be_employer(line: str) -> bool:
-    return line.lstrip()[:1].isalnum() and not line.rstrip().endswith(".") and not _heading(line) and not _starts_job(line)
+    return line.lstrip()[:1].isalnum() and not line.rstrip().endswith(".") and not heading_name(line) and not _starts_job(line)
 
 
 def chunk_pages(resume_id: str, pages: list[Page], size: int = 200, overlap: int = 40) -> list[Chunk]:
@@ -88,7 +68,7 @@ def chunk_pages(resume_id: str, pages: list[Page], size: int = 200, overlap: int
     for page in pages:
         pieces, start, above = [], 0, None  # (section, start, end) in the page text
         for line in re.finditer(r"[^\n]+", page.text):
-            heading = _heading(line.group())
+            heading = heading_name(line.group())
             if heading or (JOBS.search(section) and _starts_job(line.group())):
                 cut = line.start()
                 if not heading:
@@ -107,7 +87,7 @@ def chunk_pages(resume_id: str, pages: list[Page], size: int = 200, overlap: int
         # A heading without text joins the next piece: its first job, or in mixed columns the next heading.
         for i in range(len(pieces) - 1, 0, -1):
             (name, begin, end), (after, _, last) = pieces[i - 1:i + 1]
-            if _heading(page.text[begin:end]):
+            if heading_name(page.text[begin:end]):
                 pieces[i - 1:i + 1] = [(name if name == after else f"{name}, {after}", begin, last)]
         for name, begin, end in pieces:
             words = list(re.finditer(r"\S+", page.text[begin:end]))
@@ -117,12 +97,6 @@ def chunk_pages(resume_id: str, pages: list[Page], size: int = 200, overlap: int
                     text = page.text[begin + window[0].start():begin + window[-1].end()]
                     chunks.append(Chunk(resume_id, page.number, text, name))
     return chunks
-
-
-def strip_accents(text: str) -> str:
-    """Drop accents and curly apostrophes, keep letter case."""
-    decomposed = unicodedata.normalize("NFKD", text.replace("\u2019", "'"))
-    return "".join(c for c in decomposed if not unicodedata.combining(c))
 
 
 def _keywords(text: str) -> list[str]:

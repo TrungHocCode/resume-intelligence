@@ -366,3 +366,54 @@ def test_text_from_an_older_reader_is_read_again(tmp_path):
     cache = tmp_path / "store" / "pages" / f"{file_sha256(path)}.json"
     cache.write_text('{"pages": [{"number": 1, "text": "old", "method": "text"}]}', encoding="utf-8")
     assert load_document(path, tmp_path / "store")[0] == page
+
+
+def _rows(entries, height=10):
+    """Boxes from (x0, x1, y, text)."""
+    return [Box(x0, y, x1, y + height, text) for x0, x1, y, text in entries]
+
+
+MAIN = [(170, 560, 100 + i * 14, f"Main line {i} about the work done there") for i in range(12)]
+
+
+@pytest.mark.parametrize("mirror", [False, True])
+def test_a_narrow_sidebar_is_read_on_its_own(mirror):
+    side = ["Skills", "Figma", "Framer", "Prototyping", "Languages", "German", "English"]
+    entries = MAIN + [(30, 110, 103 + i * 17, text) for i, text in enumerate(side)]
+    if mirror:
+        entries = [(595 - x1, 595 - x0, y, text) for x0, x1, y, text in entries]
+    texts = [box.text for box in order_boxes(_rows(entries), 595)]
+    main = [text for *_, text in MAIN]
+    assert texts == (main + side if mirror else side + main)
+
+
+def test_a_narrow_column_of_dates_and_cities_stays_on_its_rows():
+    side = ["Hanoi, Vietnam", "2019 – 2021", "Lagos, Nigeria", "2015 – 2019", "Madrid, Spain"]
+    left = [(30, 400, 100 + i * 14, f"Job line {i}") for i in range(5)]
+    right = [(480, 560, 100 + i * 14, text) for i, text in enumerate(side)]
+    texts = [box.text for box in order_boxes(_rows(left + right), 595)]
+    assert texts == [text for i in range(5) for text in (f"Job line {i}", side[i])]
+
+
+def test_headings_and_labels_in_the_margin_stay_on_their_rows():
+    side = ["Education", "Skills", "Tools", "Methods", "Databases", "Languages"]
+    left = [(30, 110, 100 + i * 14, text) for i, text in enumerate(side)]
+    texts = [box.text for box in order_boxes(_rows(left + MAIN[:6]), 595)]
+    assert texts == [text for i in range(6) for text in (side[i], MAIN[i][3])]
+
+
+def test_a_short_section_is_not_a_sidebar_of_its_dates():
+    rows = [
+        (207, 388, 45, "Marcus Thorne"),
+        (220, 376, 75, "Investment Banking Analyst"),
+        (199, 396, 94, "(212) 555-0173 | marcus.thorne@example.com"),
+        (268, 327, 110, "New York, NY"),
+        (45, 111, 136, "Education"),
+        (45, 170, 160, "Hudson Valley University"),
+        (459, 550, 160, "Aug 2017 – May 2021"),
+        (45, 186, 172, "Bachelor of Science in Economics"),
+        (474, 550, 172, "Poughkeepsie, NY"),
+        (60, 121, 188, "• GPA: 3.6/4.0"),
+        (60, 209, 201, "• Honors: Dean's List, six semesters"),
+    ]
+    assert [box.text for box in order_boxes(_rows(rows), 595)] == [row[3] for row in rows]

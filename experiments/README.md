@@ -62,8 +62,7 @@ All 9 refusals are right in every run.
   right one, which the rule accepts. Judged by hand it is 47.
 - Top 15 was chosen on these same questions, and the gap to top 5 is two answers, so it is weak evidence.
 - In run 4b another program was using the machine, so its times mean nothing.
-- Three two-column resumes have mixed columns, so their pieces mix sections too. The fix is reading order
-  in `src/load.py`, not chunking.
+- Three two-column resumes had mixed columns, so their pieces mixed sections too. Fixed later, see "Narrow sidebars".
 
 **Still wrong:** "gives talks inside their own company" (the proof is not among the 15 pieces), the first job,
 and the best match for the job. Seen in the chat: "who has won an award?" misses Clara Voss, whose resume says
@@ -108,3 +107,21 @@ With `"cache_prompt": false` in every request the order has no effect:
   and that includes top 15 against top 5 above.
 - The refusal counted as wrong says "not provided in the resume data", which is true but not marked as a refusal.
 - Reuse stays on in the product. It saves about 0.5 s per question on the GPU, and probably more on a CPU (not measured).
+
+## Narrow sidebars
+
+**Problem:** a column had to fill 20% of the page. The sidebars of `resume_03`, `08` and `14` fill 12% to 17%, so
+their lines were mixed into the jobs. Lowering the limit would tear right-aligned dates from their jobs.
+**Change:** a narrower column also counts when it holds a heading such as "Skills", at least three lines
+without digits, and most of its lines do not stand on a row of the main text.
+
+| First set, reuse off | Extraction F1 | MRR | Correct answers | Refusals right |
+|---|---|---|---|---|
+| [5f Before](5f_first_set_after_no_reuse.json) | 0.956 | 0.881 | 47/51 | 8/9 |
+| [6 After](6_columns_no_reuse.json) | 0.974 | 0.896 | 45/51 | 9/9 |
+
+- All three resumes now read in the right order, and no other resume's text changed. The finance set stays at 26/26.
+- **Correct answers did not improve.** "Ivan Petrov's first job" (`resume_08`) is right for the first time, but q29, q66 and
+  q69 became wrong: a missing person, a wrong refusal, and an extra person. Two or three answers are within the noise above.
+- Checked on 24 sidebar pages made for this test (6 texts, widths 24 to 38 mm, left and right, 4 fonts), which
+  were not used to choose the rule: all 24 read in the right order. A sidebar without a known heading still gets mixed.

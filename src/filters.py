@@ -6,7 +6,8 @@ import operator
 import re
 from datetime import date
 
-from src.index import Index, strip_accents
+from src.index import Index
+from src.load import strip_accents
 from src.llm import LLM
 from src.load import Page
 

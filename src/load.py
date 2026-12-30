@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import tempfile
 import unicodedata
 from dataclasses import dataclass
@@ -11,6 +12,19 @@ from pathlib import Path
 import fitz
 import numpy as np
 from PIL import Image, ImageOps
+
+
+# A heading is a line made only of these words, with at least one from the first group.
+_TOPICS = (
+    "experience|employment|history|background|education|qualifications?|skills?|projects?|certifications?|certificates?|"
+    "licen[cs]es?|languages?|summary|profile|objective|about|contact|awards?|honou?rs?|achievements?|publications?|talks?|"
+    "interests?|hobbies|activities|volunteering|community|references?|courses?|training|strengths|expertise|leadership|competenc(?:ies|e)"
+)
+_EXTRAS = (
+    "work|professional|career|academic|technical|key|core|selected|personal|relevant|other|additional|volunteer|"
+    "research|tools|and|&|me|of|my"
+)
+HEADING = re.compile(rf"(?=.*(?:{_TOPICS}))(?:{_TOPICS}|{_EXTRAS})+:?")
 
 
 @dataclass(frozen=True)
@@ -35,7 +49,7 @@ class LoadError(Exception):
 
 _OCR_ENGINE = None
 _SPACES = {9, 10, 13, 32, 160}
-READER = 2  # raise it when the text read from a file changes, so that saved pages are read again
+READER = 3  # raise it when the text read from a file changes, so that saved pages are read again
 # In font heights. LaTeX writes no space characters: its words are about 0.28 apart, 0.2 in a tight
 # line. The letters of a spaced-out heading are about 0.1 apart.
 _WORD_GAP = 0.17
@@ -116,27 +130,50 @@ def _widest_gap(intervals: list[tuple[float, float]]) -> tuple[float, float] | N
     return max(gaps, key=lambda gap: gap[1] - gap[0])
 
 
+def strip_accents(text: str) -> str:
+    """Drop accents and curly apostrophes, keep letter case."""
+    decomposed = unicodedata.normalize("NFKD", text.replace("\u2019", "'"))
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def heading_name(line: str) -> str:
+    """The section name if the line is a heading. PDF text can say "Educati on", so spaces are ignored."""
+    squeezed = "".join(strip_accents(line).lower().split())
+    if len(squeezed) > 50 or not HEADING.fullmatch(squeezed):
+        return ""
+    return " ".join(re.findall(f"{_TOPICS}|{_EXTRAS}", squeezed))
+
+
 def _x_extent(boxes: list[Box]) -> float:
     return max(b.x1 for b in boxes) - min(b.x0 for b in boxes)
+
+
+def _is_sidebar(side: list[Box], main: list[Box]) -> bool:
+    """A narrow column with text under its own headings, such as Skills. Dates and cities on the right
+    have no heading, and labels in the margin stand on the rows they belong to."""
+    texts = [box.text for box in side]
+    plain = [text for text in texts if not heading_name(text) and not re.search(r"\d", text)]
+    on_a_row = sum(
+        any(abs(a.y0 + a.y1 - b.y0 - b.y1) < 0.2 * (a.y1 - a.y0) for b in main) for a in side
+    )
+    return any(map(heading_name, texts)) and len(plain) >= 3 and on_a_row < len(side) / 2
 
 
 def _vertical_split(
     boxes: list[Box], region_width: float
 ) -> tuple[list[Box], list[Box], float, float] | None:
-    vertical_gap = _widest_gap([(b.x0, b.x1) for b in boxes])
-    if vertical_gap is not None:
-        split = (vertical_gap[0] + vertical_gap[1]) / 2
+    gaps = sorted(_gaps([(b.x0, b.x1) for b in boxes]), key=lambda gap: gap[0] - gap[1])
+    for rank, gap in enumerate(gaps):
+        split = (gap[0] + gap[1]) / 2
         left = [b for b in boxes if b.x1 <= split]
         right = [b for b in boxes if b.x0 >= split]
-        if (
-            len(left) + len(right) == len(boxes)
-            and len(left) >= 3
-            and len(right) >= 3
-        ):
-            left_width = _x_extent(left)
-            right_width = _x_extent(right)
-            if 0.2 * region_width <= left_width and 0.2 * region_width <= right_width:
-                return left, right, left_width, right_width
+        if len(left) < 3 or len(right) < 3:
+            continue
+        left_width, right_width = _x_extent(left), _x_extent(right)
+        side, main = (left, right) if left_width < right_width else (right, left)
+        narrow = min(left_width, right_width) < 0.2 * region_width
+        if _is_sidebar(side, main) if narrow else rank == 0:
+            return left, right, left_width, right_width
     return None
 
 

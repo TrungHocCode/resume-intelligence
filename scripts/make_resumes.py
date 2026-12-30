@@ -44,7 +44,7 @@ LAYOUTS = {
     "right": ".cols{grid-template-columns:2.3fr 1fr} aside{background:#eef1f4;padding:3mm} h2{color:#7a2f2f}",
     "left": ".page{padding:0} .cols{grid-template-columns:62mm 1fr;gap:0;min-height:255mm} "
             "aside{order:-1;background:#24364b;color:#fff;padding:12mm 6mm} main{padding:8mm 10mm} header{background:#24364b;color:#fff;padding:12mm 6mm 6mm}",
-    # The sidebar is about 17% of the page, which the loader is known to find hard.
+    # The sidebar is about 17% of the page, less than an ordinary column needs in the loader.
     "narrow": ".page{padding:12mm 9mm} .cols{grid-template-columns:34mm 1fr;gap:7mm} "
               "aside{order:-1;font-size:8.5pt;border-right:.3mm solid #aaa;padding-right:3mm} aside h2{font-size:10pt}",
     "band": ".page{padding:0} header{background:#0f6b62;color:#fff;padding:12mm 16mm 8mm} .cols{padding:4mm 16mm} "

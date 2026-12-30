@@ -4,9 +4,9 @@ import fitz
 import pytest
 
 import src.extract as extract
-from src.index import _heading, Chunk, Index, NoIndexError, build_index, chunk_pages, keyword_scores, load_index
+from src.index import Chunk, Index, NoIndexError, build_index, chunk_pages, keyword_scores, load_index
 from src.llm import LLMError
-from src.load import Page
+from src.load import Page, heading_name
 
 
 def make_pdf(path, text):
@@ -160,7 +160,7 @@ def test_a_section_goes_on_over_the_page():
     ("Project Manager", ""), ("Languages: Python, SQL", ""), ("Work", ""), ("Team leadership", ""),
 ])
 def test_headings(line, section):
-    assert _heading(line) == section
+    assert heading_name(line) == section
 
 
 def test_dates_torn_from_their_job_stay_together():
