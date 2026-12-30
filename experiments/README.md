@@ -39,7 +39,7 @@ not know X", "who knows X and Y" without a number, and the years of experience o
 ## Section pieces
 
 **Problem:** pieces of 200 words cut 20 resumes into only 23 pieces, so one vector stood for almost a
-whole resume. **Change:** one piece per section and per dated job, 139 in total, with the name and section
+whole resume. **Change:** one piece per section and per dated job, 134 in total, with the name and section
 in front of the embedded text. The 15 best pieces are sent, at most about 1,000 words.
 
 16 questions about small details were added first, so run 3 repeats run 2 on the larger set (51
@@ -67,4 +67,4 @@ All 9 refusals are right in every run.
 
 **Still wrong:** "gives talks inside their own company" (the proof is not among the 15 pieces), the first job,
 and the best match for the job. Seen in the chat: "who has won an award?" misses Clara Voss, whose resume says
-"prize", and "who knows both Docker and Kubernetes?" adds one person.
+"prize" (that piece ranked 3rd, so the model skipped it, not the search), and "who knows both Docker and Kubernetes?" adds one person.
