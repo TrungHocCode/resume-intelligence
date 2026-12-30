@@ -81,7 +81,7 @@ def chat(args: argparse.Namespace) -> None:
 
 
 def evaluate(args: argparse.Namespace) -> None:
-    metrics = run_eval(args.labels, args.output, args.split)
+    metrics = run_eval(args.labels, args.output, args.split, args.resumes)
     labels, qa = metrics["labels"], metrics["qa"]["all"]
     system = metrics["retrieval"]["all"]["system"]
     print(f"Extraction F1, all fields:  {metrics['extraction']['all']['all_fields']['f1']}")
@@ -128,6 +128,7 @@ def main() -> None:
     command.add_argument("--labels", type=Path, required=True)
     command.add_argument("--output", type=Path, required=True)
     command.add_argument("--split", choices=["all", "dev"], default="all", help="dev leaves the held-out labels unscored")
+    command.add_argument("--resumes", type=Path, help="the labeled resumes, data/resumes by default")
     command.set_defaults(run=evaluate)
 
     args = parser.parse_args()

@@ -256,7 +256,7 @@ def _seconds(values: list[float]) -> dict:
 
 # --- The run ---
 
-def _read_labels(labels: Path, resumes: dict[str, Path]) -> tuple[dict, list[dict]]:
+def _read_labels(labels: Path, resumes: dict[str, Path], folder: Path) -> tuple[dict, list[dict]]:
     try:
         ie = json.loads((labels / "ie_gold.json").read_text(encoding="utf-8"))
         lines = (labels / "qa_gold.jsonl").read_text(encoding="utf-8").splitlines()
@@ -265,7 +265,7 @@ def _read_labels(labels: Path, resumes: dict[str, Path]) -> tuple[dict, list[dic
         raise EvalError(f"cannot read the labels in {labels}: {exc}") from exc
     used = set(ie) | {source["resume_id"] for q in qa for source in q["sources"]}
     if unknown := sorted(used - set(resumes)):
-        raise EvalError(f"labels name resumes that are not in {RESUMES}: {', '.join(unknown)}")
+        raise EvalError(f"labels name resumes that are not in {folder}: {', '.join(unknown)}")
     return ie, qa
 
 
@@ -318,9 +318,10 @@ def _ask(label: dict, index: Index, llm: LLM, job: str) -> dict:
     }
 
 
-def run_eval(labels: Path, output: Path, split: str = "all") -> dict:
-    resumes = list_resumes(RESUMES)
-    ie, qa = _read_labels(labels, resumes)
+def run_eval(labels: Path, output: Path, split: str = "all", folder: Path | None = None) -> dict:
+    folder = folder or RESUMES
+    resumes = list_resumes(folder)
+    ie, qa = _read_labels(labels, resumes, folder)
     for label in qa:
         # A question about any held-out resume is held out too.
         held_out = any(ie.get(s["resume_id"], {}).get("split") == "test" for s in label["sources"])
@@ -336,7 +337,7 @@ def run_eval(labels: Path, output: Path, split: str = "all") -> dict:
         # Every resume is read, scored or not: questions search all of them.
         records, read_seconds, unread = _extract_all(resumes, llm)
         start = time.perf_counter()
-        index = build_index(RESUMES, STORE, llm)
+        index = build_index(folder, STORE, llm)
         index_seconds = time.perf_counter() - start
         job_text = job.read_text(encoding="utf-8") if job.is_file() else ""
         answers = []

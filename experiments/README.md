@@ -68,3 +68,43 @@ All 9 refusals are right in every run.
 **Still wrong:** "gives talks inside their own company" (the proof is not among the 15 pieces), the first job,
 and the best match for the job. Seen in the chat: "who has won an award?" misses Clara Voss, whose resume says
 "prize" (that piece ranked 3rd, so the model skipped it, not the search), and "who knows both Docker and Kubernetes?" adds one person.
+
+## Finance resumes in a LaTeX format
+
+**Test:** 8 new fictional finance resumes and 30 questions (26 answerable), written before any fix. Seven are set
+like LaTeX sets them: gaps between the words, but no space characters in the file.
+
+**Problem 1:** the reader needed a gap of 0.3 of the letter height to see a new word, and LaTeX leaves about 0.28.
+"Financial Analyst" became "FinancialAnalyst". The same code split joined letters ("Soft ware").
+**Problem 2:** in this format the employer stands one line above the dates. Each job piece began at the dates, so the
+employer's name ended up in the piece of the job before it.
+
+| Run | Correct answers | Extraction F1 | Recall@5 | Citation accuracy | Wrong refusals |
+|---|---|---|---|---|---|
+| [5 Before](5_finance_before.json) | 16/26 | 0.933 | 0.942 | 0.967 | 4 |
+| [5b Words split](5b_finance_spaces_fixed.json) | 24/26 | 0.974 | 0.981 | 1.0 | 2 |
+| [5c Employer kept with its job](5c_finance_employers.json) | 25/26 | 0.974 | 0.981 | 1.0 | 1 |
+
+All 4 refusals are right in every run. The second fix gained one answer, which is within the noise described
+below. It stays because the pieces were plainly wrong. The set was used to find both problems, so it is a
+development set, not proof for unseen resumes. Extraction F1 hardly shows problem 1, because the scorer ignores spaces.
+
+**The first set, and how much the numbers move by themselves**
+
+After both fixes the first set fell from 48 to 46 of 51 ([5d](5d_first_set_after.json)). Repeating each version gave
+exactly the same scores, so it was not random. But a scan whose text had not changed was extracted differently.
+The cause is llama.cpp's prompt reuse: it keeps the start of the previous prompt, and tiny rounding differences in
+it change later output. `resume_14` gave 10 or 15 skills depending only on which resume was read before it.
+With `"cache_prompt": false` in every request the order has no effect:
+
+| First set, reuse off | Correct answers | Extraction F1 | Recall@5 | Citation accuracy | Refusals right | Mean time |
+|---|---|---|---|---|---|---|
+| [5e Before both fixes](5e_first_set_before_no_reuse.json) | 45/51 | 0.956 | 0.913 | 0.824 | 9/9 | 3.9 s |
+| [5f After both fixes](5f_first_set_after_no_reuse.json) | 47/51 | 0.956 | 0.913 | 0.745 | 8/9 | 4.1 s |
+
+[Finance with reuse off](5g_finance_no_reuse.json) scores 26/26.
+
+- **The same version scores 48 or 45 depending on this setting. A gap of two or three answers proves nothing**,
+  and that includes top 15 against top 5 above.
+- The refusal counted as wrong says "not provided in the resume data", which is true but not marked as a refusal.
+- Reuse stays on in the product. It saves about 0.5 s per question on the GPU, and probably more on a CPU (not measured).

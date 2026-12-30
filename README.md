@@ -62,7 +62,7 @@ crashes at random when it runs the chat model on the CPU ([details](docs/speed-c
 | `python run.py index --input <dir>` | Extracts the resumes if needed and builds the search index in `.store/` |
 | `python run.py ask --questions <file.jsonl> --output <answers.jsonl>` | One answer per question, with checked quotes |
 | `python run.py chat` | Type questions in the terminal and read answers with their resume, page and quote. Needs `index` first. It does not remember earlier questions, so name the candidate each time |
-| `python run.py eval --labels labels/ --output metrics.json` | Runs the whole system on `data/resumes/` and scores it against the labels |
+| `python run.py eval --labels labels/ --output metrics.json` | Runs the whole system on `data/resumes/` and scores it against the labels. Use `--labels labels/finance --resumes data/finance` for the finance set |
 
 A question line needs `id` and `question`. An answer line looks like this:
 

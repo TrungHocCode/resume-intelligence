@@ -305,3 +305,64 @@ def test_long_trailing_spaces_do_not_split_words(tmp_path):
     doc.close()
 
     assert load_document(path, tmp_path / "store")[0].text.splitlines() == left + right
+
+
+def _words_without_spaces(tmp_path, lines, gap=0.28, size=10):
+    """A page set like LaTeX does it: gaps between the words, but no space characters."""
+    doc = fitz.open()
+    page = doc.new_page(width=595, height=842)
+    font = fitz.Font("tiro")
+    for number, line in enumerate(lines):
+        x = 50
+        for word in line.split():
+            page.insert_text((x, 100 + number * 15), word, fontsize=size, fontname="tiro")
+            x += font.text_length(word, fontsize=size) + gap * size
+    path = tmp_path / "latex.pdf"
+    doc.save(path)
+    return path
+
+
+@pytest.mark.parametrize("gap", [0.2, 0.28])
+def test_words_are_split_without_space_characters(tmp_path, gap):
+    lines = ["Bachelor of Science in Corporate Finance", "Built LBO, DCF and AVERAGE models for 14 live transactions"]
+    path = _words_without_spaces(tmp_path, lines, gap)
+    assert load_document(path, tmp_path / "store")[0].text == "\n".join(lines)
+
+
+def test_spaced_out_headings_stay_whole(tmp_path):
+    doc = fitz.open()
+    page = doc.new_page(width=595, height=842)
+    font = fitz.Font("tiro")
+    x = 50
+    for letter in "EXPERIENCE":  # 10% extra room between the letters
+        page.insert_text((x, 100), letter, fontsize=12, fontname="tiro")
+        x += font.text_length(letter, fontsize=12) + 1.2
+    page.insert_text((50, 130), "Prepared weekly liquidity reports for the whole board", fontsize=10)
+    doc.save(tmp_path / "spaced.pdf")
+    assert load_document(tmp_path / "spaced.pdf", tmp_path / "store")[0].text.startswith("EXPERIENCE\n")
+
+
+def _traced(monkeypatch, chars):
+    """The text of one line whose characters are (text, x0, x1), as PyMuPDF reports them."""
+    trace = [{"type": 0, "chars": [(ord(c), 0, (x0, 10), (x0, 0, x1, 10)) for c, x0, x1 in chars]}]
+    page = type("Page", (), {"get_texttrace": lambda self: trace})()
+    return [box.text for box in load._pdf_line_boxes(page)]
+
+
+def test_joined_letters_do_not_split_a_word(monkeypatch):
+    # The second letter of a joined "ft" has no width and sits where the first one starts.
+    assert _traced(monkeypatch, [("s", 0, 5), ("o", 5, 10), ("f", 10, 17), ("t", 10, 10), ("w", 17, 24)]) == ["softw"]
+
+
+def test_icons_are_dropped_and_odd_hyphens_kept(monkeypatch):
+    chars = [("\ufffd", 0, 10), ("\uf095", 10, 20), ("m", 23, 30), ("\xad", 30, 34), ("e", 34, 39)]
+    assert _traced(monkeypatch, chars) == ["m-e"]
+    assert _traced(monkeypatch, [("i", 0, 3), ("\ufb01", 3, 8), ("e", 8, 12)]) == ["ifie"]
+
+
+def test_text_from_an_older_reader_is_read_again(tmp_path):
+    path = _words_without_spaces(tmp_path, ["Prepared weekly liquidity reports for the whole board of directors"])
+    page = load_document(path, tmp_path / "store")[0]
+    cache = tmp_path / "store" / "pages" / f"{file_sha256(path)}.json"
+    cache.write_text('{"pages": [{"number": 1, "text": "old", "method": "text"}]}', encoding="utf-8")
+    assert load_document(path, tmp_path / "store")[0] == page

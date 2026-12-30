@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import tempfile
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -34,6 +35,10 @@ class LoadError(Exception):
 
 _OCR_ENGINE = None
 _SPACES = {9, 10, 13, 32, 160}
+READER = 2  # raise it when the text read from a file changes, so that saved pages are read again
+# In font heights. LaTeX writes no space characters: its words are about 0.28 apart, 0.2 in a tight
+# line. The letters of a spaced-out heading are about 0.1 apart.
+_WORD_GAP = 0.17
 
 
 def ocr_boxes(image: Image.Image) -> list[Box]:
@@ -204,6 +209,12 @@ def _pdf_line_boxes(page: fitz.Page) -> list[Box]:
             char = chr(codepoint)
             if char in "\r\n\t":
                 char = " "
+            if char == "\ufffd" or "\ue000" <= char <= "\uf8ff":
+                continue  # an icon, or a letter the file does not name
+            if char == "\xad":
+                char = "-"  # printed on the page, so not a hidden one
+            if "\ufb00" <= char <= "\ufb06":
+                char = unicodedata.normalize("NFKC", char)  # one sign for "fi", which no search would match
             x0, y0, x1, y1 = (float(v) for v in bbox)
             chars.append((x0, y0, x1, y1, char))
 
@@ -244,7 +255,8 @@ def _pdf_line_boxes(page: fitz.Page) -> list[Box]:
                 ):
                     segments.append(current)
                     current = []
-                prev_x1 = cx1
+                # The second half of a joined "fi" has no width and starts where the first half does.
+                prev_x1 = max(prev_x1 or cx1, cx1)
                 prev_height = height
             current.append(item)
         if current:
@@ -261,11 +273,11 @@ def _pdf_line_boxes(page: fitz.Page) -> list[Box]:
                     and not char.isspace()
                     and text
                     and not text[-1].isspace()
-                    and cx0 - prev_x1 > 0.3 * min(height, prev_height or height)
+                    and cx0 - prev_x1 > _WORD_GAP * min(height, prev_height or height)
                 ):
                     text += " "
                 text += char
-                prev_x1 = cx1
+                prev_x1 = max(prev_x1 or cx1, cx1)
                 prev_height = height
             text = " ".join(text.split())
             if text:
@@ -353,6 +365,8 @@ def file_sha256(path: Path) -> str:
 def _read_cache(cache_path: Path) -> list[Page] | None:
     try:
         data = json.loads(cache_path.read_text(encoding="utf-8"))
+        if data.get("reader") != READER:
+            return None
         raw_pages = data["pages"]
         if not isinstance(raw_pages, list):
             return None
@@ -369,13 +383,14 @@ def _read_cache(cache_path: Path) -> list[Page] | None:
                 return None
             pages.append(Page(number, text, method))
         return pages
-    except (OSError, ValueError, TypeError, KeyError):
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return None
 
 
 def _write_cache(cache_path: Path, pages: list[Page]) -> None:
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
+        "reader": READER,
         "pages": [
             {"number": page.number, "text": page.text, "method": page.method}
             for page in pages

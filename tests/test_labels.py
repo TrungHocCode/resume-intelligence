@@ -13,10 +13,12 @@ from src.extract import MODEL_SCHEMA
 from src.llm import ROOT
 from src.load import list_resumes
 
-FILES = list_resumes(ROOT / "data" / "resumes")
-IE = json.loads((ROOT / "labels" / "ie_gold.json").read_text(encoding="utf-8"))
-QA = [json.loads(line) for line in (ROOT / "labels" / "qa_gold.jsonl").read_text(encoding="utf-8").splitlines()]
-SOURCE = ROOT / "scripts" / "resumes.txt"
+FILES, IE, QA = {}, {}, []
+for folder, labels in (("resumes", ROOT / "labels"), ("finance", ROOT / "labels" / "finance")):
+    FILES |= list_resumes(ROOT / "data" / folder)
+    IE |= json.loads((labels / "ie_gold.json").read_text(encoding="utf-8"))
+    QA += [json.loads(line) for line in (labels / "qa_gold.jsonl").read_text(encoding="utf-8").splitlines()]
+SOURCES = ROOT / "scripts" / "resumes.txt", ROOT / "scripts" / "finance.txt"
 
 
 def squeeze(text):
@@ -25,7 +27,7 @@ def squeeze(text):
 
 def generated_pages():
     pages = {}
-    for block in re.split(r"^=== ", SOURCE.read_text(encoding="utf-8"), flags=re.M)[1:]:
+    for block in (b for path in SOURCES for b in re.split(r"^=== ", path.read_text(encoding="utf-8"), flags=re.M)[1:]):
         name = block.split("|")[0].strip()
         pages[name] = [squeeze(re.sub(r"^(- |\* )", "", page, flags=re.M)) for page in block.split("\n---\n")]
     return pages

@@ -169,3 +169,22 @@ def test_dates_torn_from_their_job_stay_together():
 
 def test_a_heading_without_text_joins_the_next_piece():
     assert cut("Work History\nSkills\nWelder, Acme\nMIG") == [("work history, skills", "Work History\nSkills\nWelder, Acme\nMIG")]
+
+
+def test_an_employer_above_the_dates_stays_with_its_job():
+    text = (
+        "Experience\nCalder Capital New York, NY\nAssociate Jul 2024 – Present\n• Leads mergers in\nhealthcare.\n"
+        "Northgate Securities Stamford, CT\nIntern Jun 2020 – Aug 2020\n• Covered banks.\nLeadership\nTreasurer"
+    )
+    pieces = [chunk.text for chunk in chunk_pages("a", [Page(1, text, "text")])]
+    assert pieces == [
+        "Experience\nCalder Capital New York, NY\nAssociate Jul 2024 – Present\n• Leads mergers in\nhealthcare.",
+        "Northgate Securities Stamford, CT\nIntern Jun 2020 – Aug 2020\n• Covered banks.",
+        "Leadership\nTreasurer",
+    ]
+
+
+def test_a_line_above_the_dates_belongs_to_the_job_before_it_when_dates_come_first():
+    text = "Experience\nIntern, Acme 2019 – 2020\nTested the shop\nEngineer, Bolt 2020 – 2022\nBuilt the app"
+    pieces = [chunk.text for chunk in chunk_pages("a", [Page(1, text, "text")])]
+    assert pieces == ["Experience\nIntern, Acme 2019 – 2020\nTested the shop", "Engineer, Bolt 2020 – 2022\nBuilt the app"]

@@ -1,0 +1,531 @@
+{
+  "fin_01": {
+    "split": "dev",
+    "input_type": "text",
+    "checked": false,
+    "fields": {
+      "name": "Phạm Quỳnh Như",
+      "email": "quynhnhu.pham@example.com",
+      "phone": "(+84) 28 0000 0141",
+      "education": [
+        {
+          "institution": "Saigon River University of Economics",
+          "degree": "Bachelor of Science",
+          "field": "Corporate Finance",
+          "start": "Sep 2016",
+          "end": "Jun 2020"
+        }
+      ],
+      "experience": [
+        {
+          "company": "Lotus Dairy Group",
+          "title": "Senior Financial Analyst",
+          "start": "Mar 2023",
+          "end": "Present",
+          "description": "Own the monthly forecast for six product lines and explain differences from budget to the finance director. Built a price sensitivity model that supported a 4% price increase without losing volume. Shortened the month-end reporting pack from nine days to four with Power Query."
+        },
+        {
+          "company": "Mekong Retail Partners",
+          "title": "Financial Analyst",
+          "start": "Jul 2020",
+          "end": "Feb 2023",
+          "description": "Prepared store-level profit and loss reports for 85 shops. Reviewed leases for 12 new shops and calculated the payback period of each one."
+        }
+      ],
+      "skills": [
+        "Forecasting",
+        "Budgeting",
+        "Variance analysis",
+        "DCF valuation",
+        "Excel",
+        "Power BI",
+        "Power Query",
+        "VBA",
+        "SQL",
+        "SAP"
+      ],
+      "projects": [
+        {
+          "name": "Dairy Margin Tracker",
+          "description": "A dashboard that follows raw milk prices and shows their effect on gross margin. Joins supplier invoices with daily sales and refreshes every morning.",
+          "technologies": [
+            "Excel",
+            "VBA",
+            "Power BI"
+          ]
+        }
+      ],
+      "certifications": [
+        {
+          "name": "CFA Level I",
+          "issuer": "CFA Institute",
+          "date": "2022"
+        }
+      ]
+    }
+  },
+  "fin_02": {
+    "split": "dev",
+    "input_type": "text",
+    "checked": false,
+    "fields": {
+      "name": "Marcus Thorne",
+      "email": "marcus.thorne@example.com",
+      "phone": "(212) 555-0173",
+      "education": [
+        {
+          "institution": "Hudson Valley University",
+          "degree": "Bachelor of Science",
+          "field": "Economics",
+          "start": "Aug 2017",
+          "end": "May 2021"
+        }
+      ],
+      "experience": [
+        {
+          "company": "Calder & Finch Capital",
+          "title": "Investment Banking Associate",
+          "start": "Jul 2024",
+          "end": "Present",
+          "description": "Lead the day-to-day work on sell-side mergers in the healthcare sector, with three deals closed worth 1.9 billion dollars. Review models and pitch books prepared by four analysts."
+        },
+        {
+          "company": "Calder & Finch Capital",
+          "title": "Investment Banking Analyst",
+          "start": "Jul 2021",
+          "end": "Jun 2024",
+          "description": "Built LBO, DCF and comparable company models for 14 live transactions. Wrote the information memorandum for the sale of a chain of dental clinics."
+        },
+        {
+          "company": "Northgate Securities",
+          "title": "Equity Research Intern",
+          "start": "Jun 2020",
+          "end": "Aug 2020",
+          "description": "Covered regional bank stocks and updated earnings models after quarterly results."
+        },
+        {
+          "company": "Hudson Student Investment Fund",
+          "title": "Treasurer",
+          "start": "Sep 2019",
+          "end": "May 2021",
+          "description": "Managed a 250,000 dollar student portfolio."
+        }
+      ],
+      "skills": [
+        "LBO",
+        "DCF",
+        "Merger models",
+        "Precedent transactions",
+        "Excel",
+        "PowerPoint",
+        "Capital IQ",
+        "FactSet",
+        "Bloomberg Terminal"
+      ],
+      "projects": [],
+      "certifications": [
+        {
+          "name": "FINRA Series 79",
+          "issuer": null,
+          "date": "2021"
+        },
+        {
+          "name": "FINRA Series 63",
+          "issuer": null,
+          "date": "2021"
+        }
+      ]
+    }
+  },
+  "fin_03": {
+    "split": "dev",
+    "input_type": "text",
+    "checked": false,
+    "fields": {
+      "name": "Đỗ Gia Huy",
+      "email": "giahuy.do@example.com",
+      "phone": "(+84) 24 0000 0178",
+      "education": [
+        {
+          "institution": "Red Bridge Banking Academy",
+          "degree": "Bachelor",
+          "field": "Accounting and Auditing",
+          "start": "Aug 2015",
+          "end": "Jun 2019"
+        }
+      ],
+      "experience": [
+        {
+          "company": "Thang Long Audit Partners",
+          "title": "Audit Senior",
+          "start": "Oct 2021",
+          "end": "Present",
+          "description": "Lead teams of up to five people on audits of listed steel and cement companies. Found 3.1 million dollars of revenue recorded in the wrong period. Test IFRS 15 and IFRS 16 adjustments for eight clients."
+        },
+        {
+          "company": "Thang Long Audit Partners",
+          "title": "Audit Assistant",
+          "start": "Sep 2019",
+          "end": "Sep 2021",
+          "description": "Counted inventory at 20 warehouses and checked bank confirmations."
+        },
+        {
+          "company": "West Lake Credit Union",
+          "title": "Accounting Intern",
+          "start": "Jan 2019",
+          "end": "May 2019",
+          "description": "Matched daily cash books with bank statements."
+        }
+      ],
+      "skills": [
+        "IFRS",
+        "Vietnamese Accounting Standards",
+        "Internal controls",
+        "Audit sampling",
+        "Excel",
+        "Python",
+        "CaseWare",
+        "SAP"
+      ],
+      "projects": [
+        {
+          "name": "Journal Entry Checker",
+          "description": "A script that flags unusual journal entries, such as round amounts posted at night or on holidays. Used on 11 audits and cut sampling time by a third.",
+          "technologies": [
+            "Python",
+            "pandas"
+          ]
+        }
+      ],
+      "certifications": [
+        {
+          "name": "ACCA Member",
+          "issuer": "Association of Chartered Certified Accountants",
+          "date": "2023"
+        }
+      ]
+    }
+  },
+  "fin_04": {
+    "split": "dev",
+    "input_type": "text",
+    "checked": false,
+    "fields": {
+      "name": "Elena Vasquez",
+      "email": "elena.vasquez@example.com",
+      "phone": "+34 91 555 0166",
+      "education": [
+        {
+          "institution": "Castilla School of Quantitative Studies",
+          "degree": "Master of Science",
+          "field": "Quantitative Finance",
+          "start": "Sep 2017",
+          "end": "Jul 2018"
+        },
+        {
+          "institution": "University of Ribera Alta",
+          "degree": "Bachelor of Science",
+          "field": "Mathematics",
+          "start": "Sep 2013",
+          "end": "Jun 2017"
+        }
+      ],
+      "experience": [
+        {
+          "company": "Banco Mirador",
+          "title": "Senior Credit Risk Analyst",
+          "start": "Feb 2021",
+          "end": "Present",
+          "description": "Develop probability of default models for small business loans in Python and SAS. Lead the yearly IFRS 9 impairment calculation for a loan book of 7 billion euros. Presented model results to the European banking supervisor in two inspections."
+        },
+        {
+          "company": "Banco Mirador",
+          "title": "Credit Risk Analyst",
+          "start": "Sep 2018",
+          "end": "Jan 2021",
+          "description": "Rebuilt the credit card scorecard, which lowered bad debt by 12%. Ran stress tests for the mortgage portfolio."
+        }
+      ],
+      "skills": [
+        "PD",
+        "LGD",
+        "EAD",
+        "IFRS 9",
+        "Basel III",
+        "Stress testing",
+        "Python",
+        "SAS",
+        "SQL",
+        "R",
+        "Tableau"
+      ],
+      "projects": [
+        {
+          "name": "Scorecard Monitor",
+          "description": "A tool that warns when a scoring model starts to drift. Checks 40 variables every week.",
+          "technologies": [
+            "Python",
+            "scikit-learn",
+            "Streamlit"
+          ]
+        }
+      ],
+      "certifications": [
+        {
+          "name": "Financial Risk Manager (FRM)",
+          "issuer": "Global Association of Risk Professionals",
+          "date": "2020"
+        }
+      ]
+    }
+  },
+  "fin_05": {
+    "split": "dev",
+    "input_type": "text",
+    "checked": false,
+    "fields": {
+      "name": "Samir Kapoor",
+      "email": "samir.kapoor@example.com",
+      "phone": "+44 20 5550 0187",
+      "education": [
+        {
+          "institution": "Thames Business School",
+          "degree": "Master of Business Administration",
+          "field": "Finance",
+          "start": "Sep 2012",
+          "end": "Jun 2014"
+        },
+        {
+          "institution": "Deccan Institute of Commerce",
+          "degree": "Bachelor of Commerce",
+          "field": "Accounting",
+          "start": "Jul 2005",
+          "end": "May 2008"
+        }
+      ],
+      "experience": [
+        {
+          "company": "Greycliff Asset Management",
+          "title": "Portfolio Manager, Emerging Market Bonds",
+          "start": "Jan 2019",
+          "end": "Present",
+          "description": "Manage 2.3 billion dollars in government and company bonds from 41 countries. Beat the benchmark in five of the last seven years after fees. Lead an investment team of three analysts and one trader. Moved the fund to daily liquidity checks after the market shock of March 2020."
+        },
+        {
+          "company": "Greycliff Asset Management",
+          "title": "Senior Fixed Income Analyst",
+          "start": "Aug 2014",
+          "end": "Dec 2018",
+          "description": "Covered sovereign debt in Latin America and Sub-Saharan Africa. Recommended leaving one country's bonds four months before it stopped paying. Wrote a monthly note read by 600 institutional clients."
+        },
+        {
+          "company": "Banyan Tree Bank",
+          "title": "Credit Analyst",
+          "start": "Jun 2008",
+          "end": "Aug 2012",
+          "description": "Analysed loan requests from textile and shipping companies. Visited borrowers and valued their collateral. Trained six new analysts on cash flow analysis."
+        }
+      ],
+      "skills": [
+        "Fixed income",
+        "Duration management",
+        "Currency hedging",
+        "Credit analysis",
+        "Bloomberg Terminal",
+        "R",
+        "Python",
+        "SQL",
+        "Excel"
+      ],
+      "projects": [
+        {
+          "name": "Sovereign Stress Index",
+          "description": "An early warning index for government defaults, built from reserves, debt and exchange rates. Covers 60 countries with monthly data since 1995. Presented at the Lisbon Fixed Income Forum in 2018.",
+          "technologies": [
+            "R",
+            "Bloomberg API"
+          ]
+        },
+        {
+          "name": "Green Bond Screen",
+          "description": "A filter that checks whether green bonds really pay for environmental projects. Removed 23 bonds from the approved list in its first year.",
+          "technologies": [
+            "Python",
+            "SQL"
+          ]
+        }
+      ],
+      "certifications": [
+        {
+          "name": "CFA Charterholder",
+          "issuer": "CFA Institute",
+          "date": "2013"
+        }
+      ]
+    }
+  },
+  "fin_06": {
+    "split": "dev",
+    "input_type": "text",
+    "checked": false,
+    "fields": {
+      "name": "Hannah Weiss",
+      "email": "hannah.weiss@example.com",
+      "phone": "+49 69 5550 0144",
+      "education": [
+        {
+          "institution": "Main Valley University",
+          "degree": "Bachelor of Science",
+          "field": "Business Administration",
+          "start": "Oct 2024",
+          "end": "Expected 2027"
+        }
+      ],
+      "experience": [
+        {
+          "company": "Taunus Savings Bank",
+          "title": "Retail Banking Intern",
+          "start": "Jul 2026",
+          "end": "Sep 2026",
+          "description": "Helped customers open accounts and explained savings products. Checked 300 loan files for missing documents."
+        }
+      ],
+      "skills": [
+        "Excel",
+        "Python",
+        "Stata",
+        "PowerPoint"
+      ],
+      "projects": [
+        {
+          "name": "Dividend Diary",
+          "description": "A small web app that shows expected dividend income for a share portfolio. Reads broker exports and reminds the user of payment dates.",
+          "technologies": [
+            "Python",
+            "Streamlit"
+          ]
+        },
+        {
+          "name": "Bank Failures Study",
+          "description": "A seminar paper on why three regional banks failed after rising interest rates. Compared their bond holdings and deposits over eight quarters.",
+          "technologies": [
+            "Stata"
+          ]
+        }
+      ],
+      "certifications": []
+    }
+  },
+  "fin_07": {
+    "split": "dev",
+    "input_type": "scan",
+    "checked": false,
+    "fields": {
+      "name": "Tomasz Zielinski",
+      "email": "tomasz.zielinski@example.com",
+      "phone": "+48 22 555 0119",
+      "education": [
+        {
+          "institution": "Vistula College of Economics",
+          "degree": "Master of Arts",
+          "field": "Accounting",
+          "start": "Oct 2009",
+          "end": "Jun 2014"
+        }
+      ],
+      "experience": [
+        {
+          "company": "Amber Coast Logistics",
+          "title": "Tax Manager",
+          "start": "May 2020",
+          "end": "Present",
+          "description": "Prepare VAT and corporate income tax returns for companies in five countries. Recovered 1.4 million euros of VAT paid by mistake. Manage two junior accountants."
+        },
+        {
+          "company": "Kowal Tax Advisers",
+          "title": "Tax Accountant",
+          "start": "Sep 2014",
+          "end": "Apr 2020",
+          "description": "Advised 60 small companies on payroll and tax. Represented clients in nine tax inspections."
+        }
+      ],
+      "skills": [
+        "VAT",
+        "Corporate income tax",
+        "Transfer pricing",
+        "Payroll",
+        "SAP",
+        "Excel",
+        "QuickBooks"
+      ],
+      "projects": [],
+      "certifications": [
+        {
+          "name": "Licensed Tax Adviser",
+          "issuer": "National Chamber of Tax Advisers",
+          "date": "2016"
+        }
+      ]
+    }
+  },
+  "fin_08": {
+    "split": "dev",
+    "input_type": "text",
+    "checked": false,
+    "fields": {
+      "name": "Aisha Bello",
+      "email": "aisha.bello@example.com",
+      "phone": "+234 1 555 0152",
+      "education": [
+        {
+          "institution": "Lagoon State University",
+          "degree": "BSc",
+          "field": "Banking and Finance",
+          "start": "2014",
+          "end": "2018"
+        }
+      ],
+      "experience": [
+        {
+          "company": "Harmattan Energy",
+          "title": "Treasury Analyst",
+          "start": "Apr 2022",
+          "end": "Present",
+          "description": "Plans daily cash for 17 bank accounts in four currencies. Hedges dollar payments with forward contracts. Negotiated a credit line of 40 million dollars."
+        },
+        {
+          "company": "Savannah Microfinance",
+          "title": "Finance Officer",
+          "start": "Aug 2018",
+          "end": "Mar 2022",
+          "description": "Prepared weekly liquidity reports for the board. Moved loan payments from cash to mobile money."
+        }
+      ],
+      "skills": [
+        "Cash forecasting",
+        "FX hedging",
+        "Kyriba",
+        "Excel",
+        "Power BI",
+        "SQL"
+      ],
+      "projects": [
+        {
+          "name": "Cash Radar",
+          "description": "A 13-week cash forecast used by all business units.",
+          "technologies": [
+            "Excel",
+            "Power BI"
+          ]
+        }
+      ],
+      "certifications": [
+        {
+          "name": "Certified Treasury Professional",
+          "issuer": null,
+          "date": "2023"
+        }
+      ]
+    }
+  }
+}

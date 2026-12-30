@@ -16,6 +16,12 @@ photos are **simulated** (tilt, blur, noise, shadow, perspective, JPEG). None wa
 **On purpose:** two people named Daniel Reyes, a missing phone and a missing email, a student without a
 job, a referee's email, a name with Vietnamese accents, an email broken over two lines, and many date styles.
 
+**Finance set:** `finance/` holds 8 more fictional resumes for finance jobs, with their own labels in
+`labels/finance/` (8 resumes, 30 questions, all `dev`, all unchecked). Six use the common one-column LaTeX format
+(employer and city on one line, title and dates on the next), one of them with 2 pages; one is a simulated scan of
+that format and one has a right sidebar. The seven text PDFs contain no space characters, as LaTeX files often
+do. The texts are in [scripts/finance.txt](../scripts/finance.txt). Making them needs the Windows Georgia font.
+
 ## Labels
 
 - `labels/ie_gold.json`: fields of 15 resumes. 11 are `dev`; 4 are `test`, to be scored only at the end.

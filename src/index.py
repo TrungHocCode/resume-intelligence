@@ -39,7 +39,7 @@ class NoIndexError(Exception):
 _TOPICS = (
     "experience|employment|history|background|education|qualifications?|skills?|projects?|certifications?|certificates?|"
     "licen[cs]es?|languages?|summary|profile|objective|about|contact|awards?|honou?rs?|achievements?|publications?|talks?|"
-    "interests?|hobbies|activities|volunteering|community|references?|courses?|training|strengths|expertise|competenc(?:ies|e)"
+    "interests?|hobbies|activities|volunteering|community|references?|courses?|training|strengths|expertise|leadership|competenc(?:ies|e)"
 )
 _EXTRAS = (
     "work|professional|career|academic|technical|key|core|selected|personal|relevant|other|additional|volunteer|"
@@ -75,20 +75,34 @@ def _starts_job(line: str) -> bool:
     return bool(dates and re.search(r"[^\W\d_]{3}", MONTH.sub("", line[:dates.start()] + line[dates.end():])))
 
 
+def _can_be_employer(line: str) -> bool:
+    return line.lstrip()[:1].isalnum() and not line.rstrip().endswith(".") and not _heading(line) and not _starts_job(line)
+
+
 def chunk_pages(resume_id: str, pages: list[Page], size: int = 200, overlap: int = 40) -> list[Chunk]:
     """One piece per section and per dated job, never across pages. Pieces over `size` words, such as
     resumes without known headings, are cut into overlapping windows."""
     chunks = []
     section = ""
+    lines_in, employer_above = 0, None  # lines since the heading; does one line stand above the first dates?
     for page in pages:
-        pieces, start = [], 0  # (section, start, end) in the page text
+        pieces, start, above = [], 0, None  # (section, start, end) in the page text
         for line in re.finditer(r"[^\n]+", page.text):
             heading = _heading(line.group())
             if heading or (JOBS.search(section) and _starts_job(line.group())):
-                pieces.append((section, start, line.start()))
-                start = line.start()
+                cut = line.start()
+                if not heading:
+                    if employer_above is None:
+                        employer_above = lines_in == 1
+                    if employer_above and above and _can_be_employer(above.group()):
+                        cut = above.start()
+                pieces.append((section, start, cut))
+                start = cut
             if heading:
-                section = heading
+                section, lines_in, employer_above = heading, 0, None
+            else:
+                lines_in += 1
+            above = line
         pieces.append((section, start, len(page.text)))
         # A heading without text joins the next piece: its first job, or in mixed columns the next heading.
         for i in range(len(pieces) - 1, 0, -1):

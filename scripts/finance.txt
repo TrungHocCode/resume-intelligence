@@ -1,0 +1,260 @@
+=== fin_01 | latex | latex | Georgia
+# Phạm Quỳnh Như
+= Financial Analyst
+~ (+84) 28 0000 0141 | quynhnhu.pham@example.com
+~ Ho Chi Minh City, Vietnam
+## Education
+@ Saigon River University of Economics | Sep 2016 – Jun 2020
+% Bachelor of Science in Corporate Finance | Ho Chi Minh City
+- GPA: 3.7/4.0
+- Relevant Coursework: Financial Modeling, Econometrics, Corporate Valuation, Derivatives
+## Experience
+@ Lotus Dairy Group | Ho Chi Minh City, Vietnam
+% Senior Financial Analyst | Mar 2023 – Present
+- Own the monthly forecast for six product lines and explain differences from budget to the finance director.
+- Built a price sensitivity model that supported a 4% price increase without losing volume.
+- Shortened the month-end reporting pack from nine days to four with Power Query.
+@ Mekong Retail Partners | Ho Chi Minh City, Vietnam
+% Financial Analyst | Jul 2020 – Feb 2023
+- Prepared store-level profit and loss reports for 85 shops.
+- Reviewed leases for 12 new shops and calculated the payback period of each one.
+## Projects
+@ Dairy Margin Tracker ¦ Excel, VBA, Power BI | Jan 2024 – Apr 2024
+A dashboard that follows raw milk prices and shows their effect on gross margin.
+- Joins supplier invoices with daily sales and refreshes every morning.
+## Technical Skills
+Financial: Forecasting, Budgeting, Variance analysis, DCF valuation
+Tools: Excel, Power BI, Power Query, VBA, SQL, SAP
+## Certifications
+CFA Level I, CFA Institute, 2022
+## Languages
+English: Professional working proficiency (IELTS 7.5)
+=== fin_02 | latex | latex | Georgia
+# Marcus Thorne
+= Investment Banking Analyst
+~ (212) 555-0173 | marcus.thorne@example.com
+~ New York, NY
+## Education
+@ Hudson Valley University | Aug 2017 – May 2021
+% Bachelor of Science in Economics | Poughkeepsie, NY
+- GPA: 3.6/4.0
+- Honors: Dean's List, six semesters
+## Experience
+@ Calder & Finch Capital | New York, NY
+% Investment Banking Associate | Jul 2024 – Present
+- Lead the day-to-day work on sell-side mergers in the healthcare sector, with three deals closed worth 1.9 billion dollars.
+- Review models and pitch books prepared by four analysts.
+@ Calder & Finch Capital | New York, NY
+% Investment Banking Analyst | Jul 2021 – Jun 2024
+- Built LBO, DCF and comparable company models for 14 live transactions.
+- Wrote the information memorandum for the sale of a chain of dental clinics.
+@ Northgate Securities | Stamford, CT
+% Equity Research Intern | Jun 2020 – Aug 2020
+- Covered regional bank stocks and updated earnings models after quarterly results.
+## Leadership
+@ Hudson Student Investment Fund | Sep 2019 – May 2021
+% Treasurer | Poughkeepsie, NY
+- Managed a 250,000 dollar student portfolio.
+## Technical Skills
+Valuation: LBO, DCF, Merger models, Precedent transactions
+Tools: Excel, PowerPoint, Capital IQ, FactSet, Bloomberg Terminal
+## Licenses
+FINRA Series 79, 2021
+FINRA Series 63, 2021
+=== fin_03 | latex | latex | Georgia
+# Đỗ Gia Huy
+= External Auditor
+~ (+84) 24 0000 0178 | giahuy.do@example.com
+~ Hanoi, Vietnam
+## Education
+@ Red Bridge Banking Academy | Aug 2015 – Jun 2019
+% Bachelor of Accounting and Auditing | Hanoi
+- GPA: 8.4/10
+## Experience
+@ Thang Long Audit Partners | Hanoi, Vietnam
+% Audit Senior | Oct 2021 – Present
+- Lead teams of up to five people on audits of listed steel and cement companies.
+- Found 3.1 million dollars of revenue recorded in the wrong period.
+- Test IFRS 15 and IFRS 16 adjustments for eight clients.
+@ Thang Long Audit Partners | Hanoi, Vietnam
+% Audit Assistant | Sep 2019 – Sep 2021
+- Counted inventory at 20 warehouses and checked bank confirmations.
+@ West Lake Credit Union | Hanoi, Vietnam
+% Accounting Intern | Jan 2019 – May 2019
+- Matched daily cash books with bank statements.
+## Projects
+@ Journal Entry Checker ¦ Python, pandas | Mar 2022 – Jul 2022
+A script that flags unusual journal entries, such as round amounts posted at night or on holidays.
+- Used on 11 audits and cut sampling time by a third.
+## Technical Skills
+Audit: IFRS, Vietnamese Accounting Standards, Internal controls, Audit sampling
+Tools: Excel, Python, CaseWare, SAP
+## Certifications
+ACCA Member, Association of Chartered Certified Accountants, 2023
+## Languages
+English: Professional working proficiency (TOEIC 905)
+Japanese: Basic
+=== fin_04 | latex | latex | Georgia
+# Elena Vasquez
+= Credit Risk Analyst
+~ +34 91 555 0166 | elena.vasquez@example.com
+~ Madrid, Spain
+## Education
+@ Castilla School of Quantitative Studies | Sep 2017 – Jul 2018
+% Master of Science in Quantitative Finance | Madrid
+@ University of Ribera Alta | Sep 2013 – Jun 2017
+% Bachelor of Science in Mathematics | Valencia
+## Experience
+@ Banco Mirador | Madrid, Spain
+% Senior Credit Risk Analyst | Feb 2021 – Present
+- Develop probability of default models for small business loans in Python and SAS.
+- Lead the yearly IFRS 9 impairment calculation for a loan book of 7 billion euros.
+- Presented model results to the European banking supervisor in two inspections.
+@ Banco Mirador | Madrid, Spain
+% Credit Risk Analyst | Sep 2018 – Jan 2021
+- Rebuilt the credit card scorecard, which lowered bad debt by 12%.
+- Ran stress tests for the mortgage portfolio.
+## Projects
+@ Scorecard Monitor ¦ Python, scikit-learn, Streamlit | May 2022 – Sep 2022
+A tool that warns when a scoring model starts to drift.
+- Checks 40 variables every week.
+## Technical Skills
+Risk: PD, LGD, EAD, IFRS 9, Basel III, Stress testing
+Tools: Python, SAS, SQL, R, Tableau
+## Certifications
+Financial Risk Manager (FRM), Global Association of Risk Professionals, 2020
+## Languages
+Spanish: Native
+English: Fluent
+=== fin_05 | latex | latex | Georgia
+# Samir Kapoor
+= Portfolio Manager
+~ +44 20 5550 0187 | samir.kapoor@example.com
+~ London, United Kingdom
+## Education
+@ Thames Business School | Sep 2012 – Jun 2014
+% Master of Business Administration in Finance | London
+@ Deccan Institute of Commerce | Jul 2005 – May 2008
+% Bachelor of Commerce in Accounting | Hyderabad
+## Experience
+@ Greycliff Asset Management | London, United Kingdom
+% Portfolio Manager, Emerging Market Bonds | Jan 2019 – Present
+- Manage 2.3 billion dollars in government and company bonds from 41 countries.
+- Beat the benchmark in five of the last seven years after fees.
+- Lead an investment team of three analysts and one trader.
+- Moved the fund to daily liquidity checks after the market shock of March 2020.
+@ Greycliff Asset Management | London, United Kingdom
+% Senior Fixed Income Analyst | Aug 2014 – Dec 2018
+- Covered sovereign debt in Latin America and Sub-Saharan Africa.
+- Recommended leaving one country's bonds four months before it stopped paying.
+- Wrote a monthly note read by 600 institutional clients.
+@ Banyan Tree Bank | Mumbai, India
+% Credit Analyst | Jun 2008 – Aug 2012
+- Analysed loan requests from textile and shipping companies.
+- Visited borrowers and valued their collateral.
+- Trained six new analysts on cash flow analysis.
+## Projects
+@ Sovereign Stress Index ¦ R, Bloomberg API | Feb 2017 – Nov 2017
+An early warning index for government defaults, built from reserves, debt and exchange rates.
+- Covers 60 countries with monthly data since 1995.
+- Presented at the Lisbon Fixed Income Forum in 2018.
+@ Green Bond Screen ¦ Python, SQL | Mar 2021 – Aug 2021
+A filter that checks whether green bonds really pay for environmental projects.
+- Removed 23 bonds from the approved list in its first year.
+## Technical Skills
+Investment: Fixed income, Duration management, Currency hedging, Credit analysis
+Tools: Bloomberg Terminal, R, Python, SQL, Excel
+## Certifications
+CFA Charterholder, CFA Institute, 2013
+## Languages
+English: Fluent
+Hindi: Native
+Portuguese: Intermediate
+## Interests
+Marathon running, wildlife photography
+=== fin_06 | latex | latex | Georgia
+# Hannah Weiss
+= Finance Student
+~ +49 69 5550 0144 | hannah.weiss@example.com
+~ Frankfurt, Germany
+## Education
+@ Main Valley University | Oct 2024 – Expected 2027
+% Bachelor of Science in Business Administration | Frankfurt
+- GPA: 3.2/4.0
+- Relevant Coursework: Accounting, Statistics, Banking, Investments
+## Experience
+@ Taunus Savings Bank | Frankfurt, Germany
+% Retail Banking Intern | Jul 2026 – Sep 2026
+- Helped customers open accounts and explained savings products.
+- Checked 300 loan files for missing documents.
+## Projects
+@ Dividend Diary ¦ Python, Streamlit | Feb 2026 – Present
+A small web app that shows expected dividend income for a share portfolio.
+- Reads broker exports and reminds the user of payment dates.
+@ Bank Failures Study ¦ Stata | Oct 2025 – Jan 2026
+A seminar paper on why three regional banks failed after rising interest rates.
+- Compared their bond holdings and deposits over eight quarters.
+## Technical Skills
+Tools: Excel, Python, Stata, PowerPoint
+## Languages
+German: Native
+English: Fluent
+=== fin_07 | latex | scan | Georgia
+# Tomasz Zielinski
+= Tax Accountant
+~ +48 22 555 0119 | tomasz.zielinski@example.com
+~ Warsaw, Poland
+## Education
+@ Vistula College of Economics | Oct 2009 – Jun 2014
+% Master of Arts in Accounting | Warsaw
+## Experience
+@ Amber Coast Logistics | Warsaw, Poland
+% Tax Manager | May 2020 – Present
+- Prepare VAT and corporate income tax returns for companies in five countries.
+- Recovered 1.4 million euros of VAT paid by mistake.
+- Manage two junior accountants.
+@ Kowal Tax Advisers | Warsaw, Poland
+% Tax Accountant | Sep 2014 – Apr 2020
+- Advised 60 small companies on payroll and tax.
+- Represented clients in nine tax inspections.
+## Technical Skills
+Tax: VAT, Corporate income tax, Transfer pricing, Payroll
+Tools: SAP, Excel, QuickBooks
+## Certifications
+Licensed Tax Adviser, National Chamber of Tax Advisers, 2016
+## Languages
+Polish: Native
+English: Fluent
+=== fin_08 | right | latex | Georgia
+# Aisha Bello
+= Treasury Analyst
+## Experience
+@ Harmattan Energy | Lagos, Nigeria
+% Treasury Analyst | Apr 2022 – Present
+- Plans daily cash for 17 bank accounts in four currencies.
+- Hedges dollar payments with forward contracts.
+- Negotiated a credit line of 40 million dollars.
+@ Savannah Microfinance | Lagos, Nigeria
+% Finance Officer | Aug 2018 – Mar 2022
+- Prepared weekly liquidity reports for the board.
+- Moved loan payments from cash to mobile money.
+## Projects
+@ Cash Radar ¦ Excel, Power BI | Jun 2023 – Oct 2023
+A 13-week cash forecast used by all business units.
+## > Contact
+aisha.bello@example.com
++234 1 555 0152
+Lagos
+## > Education
+Lagoon State University
+BSc Banking and Finance
+2014 – 2018
+## > Skills
+- Cash forecasting
+- FX hedging
+- Kyriba
+- Excel
+- Power BI
+- SQL
+## > Certifications
+Certified Treasury Professional, 2023
