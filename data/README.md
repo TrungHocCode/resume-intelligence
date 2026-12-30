@@ -33,8 +33,9 @@ not used. `tests/test_labels.py` checks that every label value is in the resume'
 - A single date goes in `end`. "BSc in Physics" is degree `BSc`, field `Physics`.
 - Volunteer and society roles count as experience. Spoken languages, awards and talks are not labeled.
 - `skills` holds only the skills section. A project's `technologies` holds only those named with it.
-- `key_facts` lists what a right answer must contain, with accepted wordings for each fact. For
-  comparison questions this is not enough: an answer can hold both facts and still pick the wrong person.
+- `key_facts` lists what a right answer must contain, with accepted wordings for each fact.
+- `choices` lists the right pick first, then the wrong ones. Comparisons need it, because an answer
+  can hold both facts and still pick the wrong person. So does q18, "first job".
 - The two job-fit answers depend on `job_description.md` and must be checked again when it changes.
 
 ## Limits

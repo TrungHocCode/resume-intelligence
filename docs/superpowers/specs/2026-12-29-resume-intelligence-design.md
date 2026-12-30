@@ -171,7 +171,7 @@ index, so it does not touch the user's.
 |---|---|
 | Field precision, recall, F1 | Per field after normalizing case, spacing and punctuation. List items are matched one to one by key fields, with fuzzy text matching at a stated threshold |
 | Recall@K, MRR | K = 1, 3, 5 against gold resume and page, on answerable questions |
-| Answer correctness | All key facts listed in the gold label appear in the answer |
+| Answer correctness | All key facts listed in the gold label appear in the answer, and it picks the right person: see the README for the rule per question type |
 | Citation accuracy | Share of citations whose resume and page match the gold label |
 | Correct refusal rate | Share of unanswerable questions marked `answerable: false`; wrongly refused answerable questions are reported too |
 

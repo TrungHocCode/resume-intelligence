@@ -55,8 +55,7 @@ crashes at random when it runs the chat model on the CPU ([details](docs/speed-c
 | `python run.py extract --input <dir> --output <dir>` | One JSON file per resume, following [resume.schema.json](resume.schema.json). An unreadable file gives an empty record and does not stop the rest |
 | `python run.py index --input <dir>` | Extracts the resumes if needed and builds the search index in `.store/` |
 | `python run.py ask --questions <file.jsonl> --output <answers.jsonl>` | One answer per question, with checked quotes |
-
-`python run.py eval` is not built yet.
+| `python run.py eval --labels labels/ --output metrics.json` | Runs the whole system on `data/resumes/` and scores it against the labels |
 
 A question line needs `id` and `question`. An answer line looks like this:
 
@@ -77,6 +76,35 @@ If no quote can be found in the resumes, the answer is `"answerable": false`.
 
 To use the faster option, add `-e CHAT_MODEL=Qwen3.5-0.8B-Q4_K_M.gguf`. It makes more mistakes.
 All settings are in [.env.example](.env.example).
+
+## Evaluation
+
+```bash
+docker run --rm -v "$PWD/data:/data" -v resume-store:/resume/.store resume-intelligence \
+  python run.py eval --labels labels/ --output /data/metrics.json
+```
+
+It always reads, indexes and answers everything again, in its own store. `--split dev` leaves the
+held-out resumes, and every question about them, unscored. Each answer and record is saved next to its
+label in `.store/eval/details.json`. With `--split dev` it took 38 minutes in Docker on the laptop CPU
+below, and 7 minutes on its GPU without Docker; the full set takes longer. Repeated runs on the GPU gave
+the same scores, but CPU and GPU word some answers differently, so compare scores only between runs on
+the same setup. No LLM judge is used; the rules are:
+
+| Metric | How it is computed |
+|---|---|
+| Extraction precision, recall, F1 | Counted per field over all labeled resumes. Case, spacing and punctuation are ignored. Name, email and phone must be equal. A list item is right if its key is at least 85% similar (RapidFuzz `ratio`): `institution`, `company` and `title`, project `name`, certification `name`, or the skill itself. Each item matches once |
+| `other_subfields_correct` | For matched items, the share of their other values that are right. Dates must be equal, the rest at least 85% similar |
+| Recall@1, 3, 5 and MRR | Ranking of different resume pages against the labeled pages, on answerable questions. `system` includes the filter on candidate names, `vector_only` does not. A question with more labeled pages than K cannot reach 1 |
+| Answer correctness | Share of answerable questions whose answer has every key fact and picks right. For questions with several candidates, no other candidate may be named. For comparisons and job fit, the right one must be named first |
+| Citation accuracy | Share of all citations that point to a labeled page. Also given as an average per question, so one long answer cannot dominate |
+| Correct refusal rate | Share of unanswerable questions that are refused. A crash does not count as a refusal |
+| Wrong refusal rate | Share of answerable questions that are refused |
+
+**Known limits:** the answer rules cannot see a wrong statement next to a right fact, and they judge
+"X has 3, but Y has 6" wrong when Y is right. A citation of another page that also proves the answer
+counts as wrong. The labels are drafts until a person has checked them, and the command says how many
+are left.
 
 ## Cost and speed
 

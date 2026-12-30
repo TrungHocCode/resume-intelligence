@@ -45,7 +45,7 @@ def chunk_pages(resume_id: str, pages: list[Page], size: int = 200, overlap: int
     return chunks
 
 
-def _plain(text: str) -> str:
+def strip_accents(text: str) -> str:
     """Drop accents and curly apostrophes, keep letter case."""
     decomposed = unicodedata.normalize("NFKD", text.replace("\u2019", "'"))
     return "".join(c for c in decomposed if not unicodedata.combining(c))
@@ -64,7 +64,7 @@ class Index:
         A full name counts in any letter case. One part of a name counts only when it is clearly
         used as a name, so that "Who will..." does not match a candidate called Will.
         """
-        plain = _plain(question)
+        plain = strip_accents(question)
         words, name_like = [], []
         for match in WORD.finditer(plain):
             word = match.group()
@@ -75,7 +75,7 @@ class Index:
 
         matched: dict[str, set[int]] = {}
         for resume_id, record in self.records.items():
-            name = [word.lower() for word in WORD.findall(_plain(record["name"] or ""))]
+            name = [word.lower() for word in WORD.findall(strip_accents(record["name"] or ""))]
             found = {
                 i for i, word in enumerate(words)
                 if name_like[i] and len(word) > 1 and word in name

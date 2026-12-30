@@ -48,7 +48,7 @@ ie = json.loads((LABELS / "ie_gold.json").read_text(encoding="utf-8"))
 qa = [json.loads(line) for line in (LABELS / "qa_gold.jsonl").read_text(encoding="utf-8").splitlines()]
 rows = "".join(
     f"<tr><td>{q['id']}<td>{mark(q)}<td>{q['type']}<td>{html.escape(q['question'])}<td>{html.escape(q['answer'])}"
-    f"<td>{html.escape(' + '.join(' or '.join(w) for w in q['key_facts']))}"
+    f"<td>{html.escape(' + '.join(' or '.join(w) for w in q['key_facts']) + ('; picks ' + q['choices'][0] if 'choices' in q else ''))}"
     "<td>" + ", ".join(f"<a href='#{s['resume_id']}'>{s['resume_id']} p{s['page']}</a>" for s in q["sources"])
     for q in qa
 )

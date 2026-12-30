@@ -299,22 +299,27 @@ For Task 8: `eval` prints how many labels are unchecked, and comparison question
 - `answer_correct(answer: str, key_facts: list[list[str]]) -> bool`
 - `run_eval(labels: Path, output: Path, split: str = "all") -> dict`
 
-- [ ] **Step 1:** Write failing tests with hand-computed values:
+- [x] **Step 1:** Write failing tests with hand-computed values:
   - Gold skills `[Python, SQL, Go]`, predicted `[python, SQL, Java]`: `(2, 1, 1)`.
   - Two predictions of one gold job count as one true and one false positive.
   - Gold `null` with predicted `null` counts as nothing; a predicted value is a false positive.
   - Ranked `[a1, b1, c1]`, gold `{b1, d1}`: Recall@1 is 0, Recall@3 is 0.5, reciprocal rank is 0.5.
   - Key fact `[["5 years", "five years"]]` accepts "five years"; "15 years" is rejected.
-- [ ] **Step 2:** Run them. Expected: failure.
-- [ ] **Step 3:** Implement. Items match one to one at RapidFuzz 85 or more on: `institution`;
+- [x] **Step 2:** Run them. Expected: failure.
+- [x] **Step 3:** Implement. Items match one to one at RapidFuzz 85 or more on: `institution`;
   `company` + `title`; project `name`; certification `name`. Matched items also report the share of
   other subfields that are correct. Recall@K uses K = 1, 3, 5 on distinct pages. Report citation
   accuracy, correct refusal rate, wrong refusal rate, latency, model names, and splits by input type
   and by `dev`/`test`. Use a fresh `.store/eval/`. The optional `--split dev` keeps held-out files
   unscored during development; the default scores everything.
-- [ ] **Step 4:** Run the tests, then `eval --split dev` twice. Expected: tests pass, and both runs give
+- [x] **Step 4:** Run the tests, then `eval --split dev` twice. Expected: tests pass, and both runs give
   the same quality metrics.
-- [ ] **Step 5:** Commit `feat: evaluate extraction, retrieval and answers`.
+- [x] **Step 5:** Commit `feat: evaluate extraction, retrieval and answers`.
+
+**Added while building:** key facts alone passed wrong answers, so labels can list `choices` (right pick
+first) and list answers may not name extra people. The first real run crashed because llama.cpp kept old
+prompts in up to 8 GB of memory: that cache is now off, and a crashed server is restarted once per request.
+CPU and GPU answers differ slightly, so report numbers from Docker on CPU.
 
 ### Task 9: Baseline and improvements
 

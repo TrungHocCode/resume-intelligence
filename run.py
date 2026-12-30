@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from src.answer import ask_file
+from src.evaluate import EvalError, STORE as EVAL_STORE, run_eval
 from src.extract import extract_dir
 from src.index import NoIndexError, build_index, load_index
 from src.llm import LLM, LLMError, ROOT
@@ -45,6 +46,27 @@ def ask(args: argparse.Namespace) -> None:
     print(f"Answers written to {args.output}" + (f", {failed} questions failed" if failed else ""))
 
 
+def evaluate(args: argparse.Namespace) -> None:
+    metrics = run_eval(args.labels, args.output, args.split)
+    labels, qa = metrics["labels"], metrics["qa"]["all"]
+    system = metrics["retrieval"]["all"]["system"]
+    print(f"Extraction F1, all fields:  {metrics['extraction']['all']['all_fields']['f1']}")
+    print(f"Retrieval Recall@5 and MRR: {system['recall@5']}, {system['mrr']}")
+    print(f"Answer correctness:         {qa['answer_correctness']}")
+    print(f"Citation accuracy:          {qa['citation_accuracy']}")
+    print(f"Correct refusal rate:       {qa['correct_refusal_rate']}")
+    print(f"All metrics: {args.output}\nEvery answer and record: {EVAL_STORE / 'details.json'}")
+    failed = metrics["failures"]
+    if failed["resumes"] or failed["questions"]:
+        print(f"warning: the system failed on {failed}", file=sys.stderr)
+    if labels["resumes_unchecked"] or labels["questions_unchecked"]:
+        print(
+            f"warning: scores are provisional, no person has checked {labels['resumes_unchecked']} of "
+            f"{labels['resumes']} resume labels and {labels['questions_unchecked']} of "
+            f"{labels['questions']} question labels", file=sys.stderr,
+        )
+
+
 def main() -> None:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="replace")  # file names may not fit the console encoding
@@ -65,12 +87,18 @@ def main() -> None:
     command.add_argument("--output", type=Path, required=True)
     command.set_defaults(run=ask)
 
+    command = commands.add_parser("eval", help="score the whole system on the labeled dataset")
+    command.add_argument("--labels", type=Path, required=True)
+    command.add_argument("--output", type=Path, required=True)
+    command.add_argument("--split", choices=["all", "dev"], default="all", help="dev leaves the held-out labels unscored")
+    command.set_defaults(run=evaluate)
+
     args = parser.parse_args()
     if "input" in args and not args.input.is_dir():
         sys.exit(f"error: input folder not found: {args.input}")
     try:
         args.run(args)
-    except (LLMError, NoIndexError) as exc:
+    except (LLMError, NoIndexError, EvalError) as exc:
         sys.exit(f"error: {exc}")
 
 

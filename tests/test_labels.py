@@ -70,3 +70,9 @@ def test_question_label(question):
     # Someone who only reads the expected answer must also find every key fact in it.
     for wordings in question["key_facts"]:
         assert any(squeeze(wording) in squeeze(question["answer"]) for wording in wordings), wordings
+    # `choices` holds the right pick first, then the wrong ones. Comparisons always need it.
+    assert "choices" in question or question["type"] != "comparison"
+    if "choices" in question:
+        assert question["answer"].startswith(question["choices"][0])
+        if question["type"] == "comparison":
+            assert all(name in question["question"] for name in question["choices"])
