@@ -1,6 +1,7 @@
 """Command line entry point. See README.md."""
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +13,11 @@ from src.llm import LLM, LLMError, ROOT
 from src.load import list_resumes
 
 STORE = ROOT / ".store"
+SMALL_TALK = re.compile(r"(hi|hello|hey|help|thanks|thank you|ok|okay|good (morning|afternoon|evening))( there)?\W*", re.I)
+CHAT_HELP = """Hello! Ask me about the candidates, for example:
+  Who knows Python?
+  What is <name>'s email address?
+  Compare <name> and <name>."""
 
 
 def extract(args: argparse.Namespace) -> None:
@@ -58,6 +64,9 @@ def chat(args: argparse.Namespace) -> None:
         try:
             while (question := input("\nYou: ").strip()).lower() not in ("exit", "quit"):
                 if not question:
+                    continue
+                if SMALL_TALK.fullmatch(question):
+                    print(f"\n{CHAT_HELP}")
                     continue
                 try:
                     reply = answer_question(None, question, loaded, llm, job)

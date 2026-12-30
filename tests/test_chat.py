@@ -53,6 +53,13 @@ def test_blank_lines_are_ignored_and_ctrl_c_or_end_of_input_quits(chat, llm):
     assert llm.prompts[1:] == []  # only the extraction reached the model
 
 
+def test_a_greeting_gets_help_and_does_not_reach_the_model(chat, llm):
+    assert "Ask me about the candidates" in chat("hi", "Hello!", "thank you")
+    assert len(llm.prompts) == 1  # the extraction
+    llm.replies = [reply("Nobody called Hi.")]
+    assert "Nobody called Hi." in chat("Hi, who is a welder?")
+
+
 def test_a_failed_question_does_not_end_the_chat(chat, llm):
     llm.replies = [LLMError("too long"), reply("Ann Lee is a welder.")]
     out = chat("First?", "Second?", "quit")

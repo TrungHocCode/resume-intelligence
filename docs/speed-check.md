@@ -44,3 +44,23 @@ The Windows llama.cpp build 12532 crashes at random (`0xc0000005`) when a chat m
 with or without a JSON schema and even with one thread. The Docker image did not crash in 12 requests.
 Embeddings on the Windows CPU ran 288 chunks without a crash, at about 0.84 s per chunk.
 Reviewers without a GPU should use Docker.
+
+## Answer time: useless quotes (2026-12-30)
+
+Answers were slow because the model copied quotes that proved nothing: for a question with no answer it
+wrote up to 20, which code then threw away. Five fixes were compared on the 33 development questions,
+RTX 4050, same index. The labels were still unchecked drafts.
+
+| Version | Mean s | Correct (of 27) | Refused (of 6) | Verdict |
+|---|---|---|---|---|
+| Before | 5.6 | 24 | 6 | |
+| "Cite only resumes that prove the answer" | 4.0 | 23 | 5 | lost a refusal |
+| Decide `answerable` before citing | 4.0 | 23 | 5 | invented a phone number |
+| Both of the above | 4.1 | 23 | 5 | invented a phone number |
+| At most 8 quotes | 3.8 | 23 | 6 | list answers lost people |
+| **Cite only proof, or an empty list and refuse** | 4.4 | 23 | 6 | **chosen** |
+| Chosen, at most 10 quotes | 3.4 | 23 | 6 | list answers lost people |
+
+The question lost by the chosen version is q28: it names the right two people, then adds that a third
+uses another tool, which the scoring rule counts as an extra person. In Docker on the CPU the chosen
+version scores 24 of 27 and 6 of 6, the same as before. Citation accuracy did not improve.

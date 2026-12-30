@@ -29,6 +29,7 @@ Each profile starts with [resume_id]. Each excerpt starts with [resume_id, page]
 Rules:
 - Use only the profiles and excerpts. Never guess and never use outside knowledge.
 - First collect citations. quote is a short passage copied word for word from the resume that proves the answer, and resume_id is the resume it comes from.
+- Cite only resumes that prove the answer. If none does, citations is an empty list and answerable is false.
 - Every candidate you mention needs at least one citation from their own resume.
 - For questions about all candidates, check every profile.
 - If two resumes have the same name, treat them as different people and answer for each one.
