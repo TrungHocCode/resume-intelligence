@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from src.answer import ask_file
+from src.answer import answer_question, ask_file
 from src.evaluate import EvalError, STORE as EVAL_STORE, run_eval
 from src.extract import extract_dir
 from src.index import NoIndexError, build_index, load_index
@@ -32,18 +32,43 @@ def index(args: argparse.Namespace) -> None:
     print(f"Indexed {len(built.records)} resumes in {len(built.chunks)} chunks")
 
 
+def _job_description() -> str:
+    path = ROOT / "job_description.md"
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
 def ask(args: argparse.Namespace) -> None:
     if not args.questions.is_file():
         sys.exit(f"error: questions file not found: {args.questions}")
-    job = ROOT / "job_description.md"
     with LLM() as llm:
         loaded = load_index(STORE, llm)
         llm.count_tokens("ready?")  # a broken model setup stops here, not once per question
-        failed = ask_file(
-            args.questions, args.output, loaded, llm,
-            job.read_text(encoding="utf-8") if job.is_file() else "",
-        )
+        failed = ask_file(args.questions, args.output, loaded, llm, _job_description())
     print(f"Answers written to {args.output}" + (f", {failed} questions failed" if failed else ""))
+
+
+def chat(args: argparse.Namespace) -> None:
+    job = _job_description()
+    with LLM() as llm:
+        loaded = load_index(STORE, llm)
+        print("Loading the models...")
+        llm.count_tokens("ready?")
+        print(f"Ask about the {len(loaded.records)} indexed resumes. Each question is answered on its own, "
+              "so name the candidate every time.\nType exit to quit.")
+        try:
+            while (question := input("\nYou: ").strip()).lower() not in ("exit", "quit"):
+                if not question:
+                    continue
+                try:
+                    reply = answer_question(None, question, loaded, llm, job)
+                except LLMError as exc:
+                    print(f"This question failed: {exc}")
+                    continue
+                print(f"\n{reply['answer']}")
+                for source in reply["citations"]:
+                    print(f"  [{source['resume_id']}, page {source['page']}] \"{source['quote']}\"")
+        except (EOFError, KeyboardInterrupt):  # Ctrl+Z, Ctrl+D or Ctrl+C
+            print()
 
 
 def evaluate(args: argparse.Namespace) -> None:
@@ -86,6 +111,9 @@ def main() -> None:
     command.add_argument("--questions", type=Path, required=True)
     command.add_argument("--output", type=Path, required=True)
     command.set_defaults(run=ask)
+
+    command = commands.add_parser("chat", help="type questions and read cited answers")
+    command.set_defaults(run=chat)
 
     command = commands.add_parser("eval", help="score the whole system on the labeled dataset")
     command.add_argument("--labels", type=Path, required=True)

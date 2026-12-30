@@ -26,6 +26,12 @@ docker run --rm -v "$PWD/data:/data" -v resume-store:/resume/.store resume-intel
   python run.py ask --questions /data/questions.jsonl --output /data/answers.jsonl
 ```
 
+To type questions instead of using a file, run `chat` after `index`:
+
+```bash
+docker run --rm -it -v resume-store:/resume/.store resume-intelligence python run.py chat
+```
+
 In PowerShell, put each command on one line and use `${PWD}` instead of `$PWD`. The `resume-store`
 volume keeps the index and finished work between commands, so keep it in every command. For job-fit
 questions, add `-v "$PWD/job_description.md:/resume/job_description.md"` to use your own job
@@ -55,6 +61,7 @@ crashes at random when it runs the chat model on the CPU ([details](docs/speed-c
 | `python run.py extract --input <dir> --output <dir>` | One JSON file per resume, following [resume.schema.json](resume.schema.json). An unreadable file gives an empty record and does not stop the rest |
 | `python run.py index --input <dir>` | Extracts the resumes if needed and builds the search index in `.store/` |
 | `python run.py ask --questions <file.jsonl> --output <answers.jsonl>` | One answer per question, with checked quotes |
+| `python run.py chat` | Type questions in the terminal and read answers with their resume, page and quote. Needs `index` first. It does not remember earlier questions, so name the candidate each time |
 | `python run.py eval --labels labels/ --output metrics.json` | Runs the whole system on `data/resumes/` and scores it against the labels |
 
 A question line needs `id` and `question`. An answer line looks like this:
