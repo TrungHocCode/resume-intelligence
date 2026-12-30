@@ -327,14 +327,17 @@ CPU and GPU answers differ slightly, so report numbers from Docker on CPU.
 
 - [ ] **Step 1:** Save the dev baseline. List at least 5 failures with their cause: OCR, reading order,
   extraction, retrieval or answering.
-- [ ] **Step 2:** Name the weakest part with numbers. **Show the user and agree on two experiments** from:
+- [x] **Step 2:** Name the weakest part with numbers. **Show the user and agree on two experiments** from:
   4B against 0.8B, section chunks, name and section prefix on embedded text, reranker, hybrid keyword
   and vector search, vision model on scans (`mmproj-F16.gguf` from the same repository). Before
   choosing the reranker, check that a Qwen3-Reranker-0.6B GGUF gives sensible scores in both our local
   `llama-server` and the Docker one; reports conflict.
-- [ ] **Step 3:** Run each as a single change against the same baseline. Record quality, latency and cost.
+- [x] **Step 3:** Run each as a single change against the same baseline. Record quality, latency and cost.
   Keep a change only if it helps, and record failures too.
-- [ ] **Step 4:** Commit `exp: <name>` per experiment.
+- [x] **Step 4:** Commit `exp: <name>` per experiment.
+
+**Result:** keyword search, then code-run filters: see `experiments/README.md`. Step 1 stays open until
+the failure list has a cause for each item and the labels are checked.
 
 ### Task 10: Report and final check
 

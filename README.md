@@ -72,6 +72,12 @@ A question line needs `id` and `question`. An answer line looks like this:
 
 If no quote can be found in the resumes, the answer is `"answerable": false`.
 
+Questions that count or compare numbers ("How many have a GPA above 3.0?", "Who graduated after 2018?")
+are answered by code: the model only turns the question into a filter, and the answer shows that filter
+so you can check it. Filters cover GPA, years of work, certifications, graduation year, degree level,
+skills, school or field, and current job title. Such an answer can have no quote when it reports an
+absence ("None of the 20 resumes match"). Years of work are counted up to today.
+
 ## Models
 
 | Use | Model | Size | License |
@@ -102,7 +108,7 @@ the same setup. No LLM judge is used; the rules are:
 |---|---|
 | Extraction precision, recall, F1 | Counted per field over all labeled resumes. Case, spacing and punctuation are ignored. Name, email and phone must be equal. A list item is right if its key is at least 85% similar (RapidFuzz `ratio`): `institution`, `company` and `title`, project `name`, certification `name`, or the skill itself. Each item matches once |
 | `other_subfields_correct` | For matched items, the share of their other values that are right. Dates must be equal, the rest at least 85% similar |
-| Recall@1, 3, 5 and MRR | Ranking of different resume pages against the labeled pages, on answerable questions. `system` includes the filter on candidate names, `vector_only` does not. A question with more labeled pages than K cannot reach 1 |
+| Recall@1, 3, 5 and MRR | Ranking of different resume pages against the labeled pages, on answerable questions. `system` includes keyword search and the filter on candidate names, `vector_only` uses neither. A question with more labeled pages than K cannot reach 1 |
 | Answer correctness | Share of answerable questions whose answer has every key fact and picks right. For questions with several candidates, no other candidate may be named. For comparisons and job fit, the right one must be named first |
 | Citation accuracy | Share of all citations that point to a labeled page. Also given as an average per question, so one long answer cannot dominate |
 | Correct refusal rate | Share of unanswerable questions that are refused. A crash does not count as a refusal |
@@ -137,4 +143,5 @@ docker run --rm resume-intelligence python -m pytest -m model   # with the real 
 ## More
 
 - [Design](docs/superpowers/specs/2026-12-29-resume-intelligence-design.md)
+- [Experiments](experiments/README.md)
 - [Model speed check](docs/speed-check.md)

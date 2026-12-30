@@ -9,6 +9,7 @@ from pathlib import Path
 
 from rapidfuzz import fuzz
 
+from src.filters import filter_answer
 from src.index import Chunk, Index
 from src.llm import LLM, LLMError
 from src.load import Page
@@ -191,7 +192,23 @@ def _refuse(id: object) -> dict:
     return {"id": id, "answer": REFUSAL, "citations": [], "answerable": False}
 
 
+def _cite(proofs: list[tuple[str, str]], index: Index) -> list[dict]:
+    citations = []
+    for resume_id, text in proofs:
+        for page, quote in _locate(text, resume_id, index):
+            citation = {"resume_id": resume_id, "page": page, "quote": quote}
+            if citation not in citations:
+                citations.append(citation)
+    return citations
+
+
 def answer_question(id: object, question: str, index: Index, llm: LLM, job: str = "") -> dict:
+    if filtered := filter_answer(question, index, llm):
+        answer, proofs = filtered
+        # Columns can tear a job or degree apart in the text; its first part, the title, still proves it.
+        proofs = [(rid, text if _locate(text, rid, index) else text.split(", ")[0]) for rid, text in proofs]
+        return {"id": id, "answer": answer, "citations": _cite(proofs, index), "answerable": True}
+
     ranked = index.rank(question, llm)
     top = index.pick(question, ranked, TOP_K)
     tail = f"Excerpts:\n{_excerpts(question, top, index, llm)}\n\n"
@@ -206,12 +223,7 @@ def answer_question(id: object, question: str, index: Index, llm: LLM, job: str 
         PROMPT, f"Profiles:\n{profiles}\n\n{tail}", _answer_schema(list(index.records)), ANSWER_TOKENS
     )
 
-    citations = []
-    for item in reply["citations"]:
-        for page, quote in _locate(item["quote"], item["resume_id"], index):
-            citation = {"resume_id": item["resume_id"], "page": page, "quote": quote}
-            if citation not in citations:
-                citations.append(citation)
+    citations = _cite([(item["resume_id"], item["quote"]) for item in reply["citations"]], index)
     if not reply["answerable"] or not citations or not reply["answer"].strip():
         return _refuse(id)
     return {"id": id, "answer": reply["answer"].strip(), "citations": citations, "answerable": True}
