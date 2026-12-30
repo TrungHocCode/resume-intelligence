@@ -4,7 +4,7 @@ import fitz
 import pytest
 
 import src.extract as extract
-from src.index import NoIndexError, build_index, chunk_pages, load_index
+from src.index import Chunk, Index, NoIndexError, build_index, chunk_pages, keyword_scores, load_index
 from src.llm import LLMError
 from src.load import Page
 
@@ -114,3 +114,22 @@ def test_name_is_embedded_but_not_stored(folders, llm):
     index = build_index(out, store, llm)
     assert llm.embedded[0].startswith("Maya Lindqvist | ")
     assert not index.chunks[0].text.startswith("Maya Lindqvist | ")
+
+
+def test_keyword_scores_prefer_rare_whole_words():
+    texts = ["Python and SQL, GPA 3.5/4.0", "Python, Java and C", "JavaScript, C++ and C#"]
+    gpa = keyword_scores("Who has a good GPA?", texts)
+    assert gpa[0] > 0 and gpa[1:] == [0, 0]
+    assert [score > 0 for score in keyword_scores("Who knows C++?", texts)] == [False, False, True]
+    assert [score > 0 for score in keyword_scores("Who knows Java?", texts)] == [False, True, False]
+    assert keyword_scores("Who is there?", texts) == [0, 0, 0]
+    both = keyword_scores("Python GPA", texts)
+    assert both[0] > both[1] > both[2]
+
+
+def test_an_exact_word_lifts_a_chunk_that_the_vectors_miss(llm):
+    chunks = [Chunk(f"r{i}", 1, "candidate profile") for i in range(8)] + [Chunk("gpa", 1, "Zed GPA 3.5")]
+    vectors = llm.embed(["good candidate"] * 8 + ["other"])
+    index = Index(records={}, pages={}, chunks=chunks, vectors=vectors)
+    assert index.rank_by_meaning("good candidate GPA", llm)[-1].resume_id == "gpa"
+    assert index.rank("good candidate GPA", llm)[0].resume_id == "gpa"

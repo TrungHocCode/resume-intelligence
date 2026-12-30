@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import sys
 import unicodedata
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -19,6 +21,14 @@ from src.load import LoadError, Page, cached_pages, file_sha256, list_resumes, l
 
 EMBED_CHARS = 4000  # keeps one chunk inside the embedding model's 2048-token window
 WORD = re.compile(r"[^\W_]+(?:'[^\W_]+)*")
+KEYWORD = re.compile(r"[^\W_][\w+#]*(?:[.'-]\w+)*")  # keeps C++, C#, Node.js and scikit-learn whole
+STOP_WORDS = set(
+    "a about an and any are as at be been by can candidate candidates did do does for from had has have how "
+    "i in is it know knows list many me more most much of on or people person resume resumes show than that "
+    "the their them there they to use used uses was were what when where which who whose will with work "
+    "worked works you".split()
+)
+FUSION = 60  # the usual constant of reciprocal rank fusion
 
 
 class NoIndexError(Exception):
@@ -49,6 +59,27 @@ def strip_accents(text: str) -> str:
     """Drop accents and curly apostrophes, keep letter case."""
     decomposed = unicodedata.normalize("NFKD", text.replace("\u2019", "'"))
     return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def _keywords(text: str) -> list[str]:
+    return [word for word in KEYWORD.findall(strip_accents(text).lower()) if word not in STOP_WORDS]
+
+
+def keyword_scores(question: str, texts: list[str]) -> list[float]:
+    """BM25 score of each text; 0 means it shares no word with the question.
+
+    shortcut: counts every text again for each question, store the counts from about 10,000 chunks.
+    """
+    counts = [Counter(_keywords(text)) for text in texts]
+    average = sum(map(Counter.total, counts)) / len(counts) or 1
+    scores = [0.0] * len(texts)
+    for word in set(_keywords(question)):
+        holders = sum(word in count for count in counts)
+        weight = math.log(1 + (len(counts) - holders + 0.5) / (holders + 0.5))
+        for i, count in enumerate(counts):
+            length = 0.25 + 0.75 * count.total() / average
+            scores[i] += weight * count[word] * 2.5 / (count[word] + 1.5 * length)
+    return scores
 
 
 @dataclass
@@ -92,10 +123,21 @@ class Index:
             if not any(found < other for other in matched.values())
         ]
 
-    def rank(self, question: str, llm: LLM) -> list[Chunk]:
-        """Every chunk, best match first."""
+    def rank_by_meaning(self, question: str, llm: LLM) -> list[Chunk]:
+        """Every chunk, closest vector first."""
         scores = self.vectors @ llm.embed([question], query=True)[0]
         return [self.chunks[i] for i in np.argsort(-scores, kind="stable")]
+
+    def rank(self, question: str, llm: LLM) -> list[Chunk]:
+        """Every chunk, best first, by meaning and by shared words (reciprocal rank fusion)."""
+        by_meaning = self.rank_by_meaning(question, llm)
+        words = dict(zip(self.chunks, keyword_scores(question, [chunk.text for chunk in self.chunks])))
+        by_words = sorted((chunk for chunk in self.chunks if words[chunk] > 0), key=lambda c: -words[c])
+        score: Counter[Chunk] = Counter()
+        for order in (by_meaning, by_words):
+            for place, chunk in enumerate(order, 1):
+                score[chunk] += 1 / (FUSION + place)
+        return sorted(by_meaning, key=lambda chunk: -score[chunk])
 
     def pick(self, question: str, ranked: list[Chunk], k: int) -> list[Chunk]:
         """The top k chunks, or a fair share from each candidate the question names."""

@@ -63,7 +63,7 @@ def test_extraction_label(resume_id):
 
 @pytest.mark.parametrize("question", QA, ids=lambda q: q["id"])
 def test_question_label(question):
-    assert question["type"] in {"single", "multi", "comparison", "job_fit", "unanswerable"}
+    assert question["type"] in {"single", "multi", "count", "comparison", "job_fit", "unanswerable"}
     assert question["answerable"] == bool(question["sources"]) == bool(question["key_facts"])
     for source in question["sources"]:
         assert 1 <= source["page"] <= len(fitz.open(FILES[source["resume_id"]]))

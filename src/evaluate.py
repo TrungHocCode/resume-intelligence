@@ -162,10 +162,10 @@ def question_correct(answer: str, label: dict, names: dict[str, str | None]) -> 
         return False
     if "choices" in label:
         return _named(answer, label["choices"])[:1] == label["choices"][:1]
-    if label["type"] in ("multi", "job_fit"):
+    if label["type"] in ("multi", "count", "job_fit"):
         right = {names.get(source["resume_id"]) for source in label["sources"]}
         named = _named(answer, list(dict.fromkeys(names.values())))
-        return set(named if label["type"] == "multi" else named[:1]) <= right
+        return set(named[:1] if label["type"] == "job_fit" else named) <= right
     return True
 
 
@@ -276,6 +276,7 @@ def _ask(label: dict, index: Index, llm: LLM, job: str) -> dict:
         reply = answer_question(label["id"], label["question"], index, llm, job)
         row["seconds"] = time.perf_counter() - start
         ranked = index.rank(label["question"], llm)
+        by_meaning = index.rank_by_meaning(label["question"], llm)
     except LLMError as exc:
         print(f"  warning: question {label['id']} failed: {exc}", file=sys.stderr)
         # A crash is never a right answer, not even for a question that should be refused.
@@ -293,7 +294,7 @@ def _ask(label: dict, index: Index, llm: LLM, job: str) -> dict:
         "citations": reply["citations"],
         "citations_ok": [(c["resume_id"], c["page"]) in row["gold"] for c in reply["citations"]],
         "system": [(chunk.resume_id, chunk.page) for chunk in chosen],
-        "vector_only": [(chunk.resume_id, chunk.page) for chunk in ranked],
+        "vector_only": [(chunk.resume_id, chunk.page) for chunk in by_meaning],
     }
 
 
