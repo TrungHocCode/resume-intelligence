@@ -82,8 +82,8 @@ The choice between text layer and OCR is made **per page**, since one PDF can mi
   count as visible because its quality is unknown.
 - JPG/PNG files are one page, number 1. Photo rotation metadata is applied first.
 - Text blocks and OCR boxes both go through one reading-order function that detects columns.
-- A column must span at least 20% of the page, so right-aligned dates stay on their row. Known limit:
-  a narrower sidebar is read row by row. Measured on the dataset before changing it.
+- A column must span at least 20% of the page, so right-aligned dates stay on their row. A narrower
+  one counts only when it has text under its own heading, such as "Skills".
 - Page text is saved in `.store/`, keyed by file hash, so later commands reuse it.
 
 ### 2. Extract: page text to JSON
