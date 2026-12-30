@@ -20,7 +20,7 @@ job, a referee's email, a name with Vietnamese accents, an email broken over two
 
 - `labels/ie_gold.json`: fields of 15 resumes. 11 are `dev`; 4 are `test`, to be scored only at the end.
 - `labels/qa_gold.jsonl`: 59 questions: 20 single-candidate, 17 multi-candidate, 8 counting, 5 comparison, 2 job-fit
-  and 6 that cannot be answered.
+  and 7 that cannot be answered. Questions q45 to q59 were drafted after seeing the system fail on similar ones.
 
 **Status: drafted by Claude from the rendered pages, not yet checked by a person.** Each label has
 `"checked": false` until someone compares it with the resume. `python scripts/label_sheet.py` writes
