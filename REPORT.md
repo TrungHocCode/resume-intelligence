@@ -26,7 +26,7 @@ Everything runs on the user's machine through llama.cpp. **Cost: USD 0**, for 30
 
 | Choice | Why |
 |---|---|
-| Local models only | Resumes are personal data, and there is no key or bill. The price is a small model and slow CPU runs |
+| Local models only | They cost nothing per use, unlike an API. Candidates' personal data stays on our machine. The model can later be tuned for resumes, which is not done yet. The price is a small model and slow CPU runs |
 | Qwen3.5 4B (Q4_K_M) | Fits a 6 GB GPU. A dense resume took 89 s on a laptop CPU, so 30 take about 44 minutes (projected). The 0.8B version was 4.7 times faster but rewrote dates and invented project technologies. LFM3 1.7B put whole skill lines into one skill, and its license limits commercial use. This was one resume, not an accuracy test |
 | Text layer first, images second | The text layer is exact, which quotes need, and costs no model time |
 | Code finds the page of each quote | The model cannot invent a quote: one that is not in the resume is dropped |
@@ -70,15 +70,15 @@ and 105 questions with the source texts and corrected one ambiguous question. Th
 | Extraction precision / recall / **F1** | 0.971 / 0.988 / **0.980** | 0.970 / 0.977 / **0.974** |
 | F1 on text PDFs / scans / images | 0.970 / 0.979 / 1.000 | 0.971 / 1.000 / - |
 | Lowest field: work experience, F1 | 0.957 | 0.865 |
-| Recall@1 / @3 / @5 | 0.767 / 0.908 / 0.913 | 0.696 / 0.926 / 0.981 |
-| MRR | 0.896 | 0.897 |
+| Recall@1 / @3 / @5 | 0.786 / 0.928 / 0.932 | 0.696 / 0.926 / 0.981 |
+| MRR | 0.914 | 0.897 |
 | **Correct answers** | **46 of 51 (0.902)** | **26 of 26 (1.000)** |
-| Citation accuracy (average per question) | 0.781 (0.938) | 1.000 (1.000) |
+| Citation accuracy (average per question) | 0.860 (0.958) | 1.000 (1.000) |
 | Correct refusals | 9 of 9 | 4 of 4 |
 | Wrong refusals | 3 of 51 | 0 of 26 |
 
 By type, first set: single 16/16, comparison 4/4, counting 5/5, job fit 2/2, multi-candidate 19/24. The two job-fit questions produced
-22 of the 96 citations, only 5 of them to a labeled page. That is why the total citation accuracy is low.
+14 of the 86 citations, only 6 of them to a labeled page, because the model also quotes the people it compares.
 
 ```bash
 python run.py eval --labels labels/ --split dev --output metrics.json                             # first set
@@ -86,10 +86,11 @@ python run.py eval --labels labels/finance --resumes data/finance --output metri
 ```
 
 **Repeating a run.** On the same setup, the scores repeat exactly. They do depend on llama.cpp's prompt reuse, which makes an
-output depend slightly on the request before it: with `REUSE_PROMPT=off` the first set scores 44 instead of 46. **So a
+output depend slightly on the request before it: with `REUSE_PROMPT=off` the first set scored 44 instead of 46
+(measured before the job description changed). **So a
 difference of two or three answers proves nothing.** On a CPU or in Docker, OCR replaces the vision model and scores will differ.
 
-**Speed**, GPU, prompt reuse off: 16.8 s per resume and 4.3 s per question on the first set. Docker on the laptop CPU, measured on 30 December with an
+**Speed**, GPU: 17.2 s per resume and 3.0 s per question on the first set, 13.9 s and 2.4 s on finance. Docker on the laptop CPU, measured on 30 December with an
 older version: about 41 s per short resume and 27 s per question.
 
 ## 5. Improvement experiments (Task 2)
@@ -117,9 +118,12 @@ run 2 was repeated as 2b, the baseline for run 3. All runs cost USD 0. Each run 
   because keywords already covered most of what large pieces hid. Citations improved because the model reads
   less unrelated text (381 words instead of 579).
 
+**The change I value most is cutting by section.** Each piece is about one thing, so its vector describes that thing and is easier to find.
+Each of the three changes gained four answers, but this one improved the vector search itself, the core of a RAG system.
+
 **How much to trust this:** 11 of the 44 questions were written because of the failures these changes target. On the 27 older answerable
 questions the score is 23 in runs 0, 1 and 2. The gain is on the new kinds of question. The current version, after the changes below, scores 46 on the first
-set, two below run 3 and within the noise.
+set, two below run 3 and within the noise. All experiments used an earlier job description and two different job-fit questions.
 
 **Later changes** (prompt reuse off, each against the version before it)
 
@@ -148,9 +152,13 @@ All examples are from the runs in section 4, except number 8.
 Smaller patterns: spoken languages end up in `skills` (3 resumes), and `degree` repeats the field of study ("BSc in Computer Science"), the main reason why only 77%
 of the other education values are right in the first set although F1 for education is 1.0.
 
-**What the scores hide.** Two answers counted as right contain errors, which only reading them showed. For q37 the answer says that Tom Becker has "exactly 3 years"
-of backend experience; his resume lists developer jobs since 2016. For q38 it picks the right person, but all three citations point
-to somebody else's resume. The rules check names and key facts, not every statement, so 46 of 51 is an upper limit.
+**The most serious failure is missing a good person** (rows 2, 3 and 4). A wrongly added person comes with a quote that a recruiter can check.
+A missed person leaves no trace: the answer looks normal, and a good candidate loses the chance.
+
+**What the scores hide.** Some answers counted as right contain errors, which only reading them showed. For q37 "Who is the most suitable candidate for
+the job?" the answer rightly picks Nadia Rahman, but says that Emi Tanaka has "less than 4 years" of experience (her resume lists jobs since 2018), and does not say
+that nobody in the set mentions LLM work, which the job asks for. For q26 it names two people but proves only one. The rules check names and key facts,
+not every statement, so 46 of 51 is an upper limit.
 
 ## 7. Limitations
 
@@ -160,5 +168,5 @@ to somebody else's resume. The rules check names and key facts, not every statem
 - **English only.** Without the vision model, Vietnamese accents are often lost ("Phm Qunh Như").
 - **Filters** cover nine fields. Questions without a number ("who knows X and Y") or with "not" go to search, which can miss or add people.
 - **Size:** with many more resumes, not all profiles fit in the prompt, so questions about everyone depend more on search.
-- **Next:** give club roles their own rule in extraction, check that a citation belongs to the person in the answer, and add a job-fit path that checks each
+- **Next:** give club roles their own rule in extraction, require a quote for every person named, and add a job-fit path that checks each
   requirement in code.

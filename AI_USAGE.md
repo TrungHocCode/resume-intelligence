@@ -1,10 +1,13 @@
 # How AI was used
 
-<!-- Candidate: edit this file so it says what you really did and think. Delete this comment. -->
+**Tool:** Claude Code with Claude Opus, and no other AI tool. The product itself uses only local models (see the [README](README.md)).
 
-**Tool:** Claude Code with Claude Opus. It wrote the code, the tests, the fictional resumes, the draft labels and the first draft of
-the documents, including this one. I chose the direction, approved each step, tried the product as a user and asked for changes.
-The product itself uses only local models (see the [README](README.md)).
+| What I did | What Claude did |
+|---|---|
+| Chose the approach and the local models | Explained the options and wrote the design |
+| Suggested fixes and tests: cutting by section, finance resumes, a vision model, PDFs as photos | Wrote the code and tests, and measured each change |
+| Tried the chatbot as a user and reported wrong or slow answers | Found the causes and fixed them |
+| Decided what the job description asks for, and which failure matters most | Wrote the fictional resumes, the draft labels and the text of the documents from my notes |
 
 ## How we worked
 
@@ -15,7 +18,7 @@ The product itself uses only local models (see the [README](README.md)).
 
 ## Key prompts
 
-These are my own words, slightly shortened.
+These are my own words, shortened and with small language corrections.
 
 | Prompt | What came out of it |
 |---|---|
@@ -52,3 +55,8 @@ end, showed it at once.
 
 The labels were drafted by Claude and compared with the resumes by Claude again. That is not an independent check, so the
 evaluation still warns that no person has checked them.
+
+## What I learned
+
+I learned how a RAG system is built from start to end: reading, cutting into pieces, search, and answers with proof. This is still a
+basic architecture, but it works well on our test data, and I can see where to improve it to serve recruiters better.

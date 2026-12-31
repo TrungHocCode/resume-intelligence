@@ -224,13 +224,15 @@ changes in the prompt cause, so only the finance recovery has a cause that we tr
 
 ## The current version
 
-These are the numbers in the report: the normal command with default settings, on 2026-12-31.
+These are the numbers in the report: the normal command with default settings, on 2026-12-31, after the job description became an AI
+engineer. Every earlier run used a backend engineer job.
 
-| Set | Correct answers | Extraction F1 | Recall@5 | MRR | Citation accuracy | Refusals right |
-|---|---|---|---|---|---|---|
-| [10 First set](10_current_first_set.json) | 46/51 | 0.980 | 0.913 | 0.896 | 0.781 | 9/9 |
-| [10 Finance](10_current_finance.json) | 26/26 | 0.974 | 0.981 | 0.897 | 1.000 | 4/4 |
+| Set | Correct answers | Extraction F1 | Recall@5 | MRR | Citation accuracy | Refusals right | s per resume | s per question |
+|---|---|---|---|---|---|---|---|---|
+| [10 First set](10_current_first_set.json) | 46/51 | 0.980 | 0.932 | 0.914 | 0.860 | 9/9 | 17.2 | 3.0 |
+| [10 Finance](10_current_finance.json) | 26/26 | 0.974 | 0.981 | 0.897 | 1.000 | 4/4 | 13.9 | 2.4 |
 
-- **Do not use the times in these two files.** A game was running on the same GPU, so they are up to five times too long. The report takes its times
-  from [9, first set](9_first_set_original.json), which ran before the game.
-- `REUSE_PROMPT=off` gives 44/51 and every other score exactly as in run 9, so that run repeats.
+- With the old job description and its two questions, the same code scored 46/51 too, with Recall@5 0.913, MRR 0.896 and citation accuracy 0.781.
+  **The higher values come from the two new questions, not from a better system.** The same five questions stay wrong.
+- With the old questions, `REUSE_PROMPT=off` gave 44/51 and the same other scores as run 9, so that run repeats.
+- The labels of both new questions were written from the resumes before the system answered them.

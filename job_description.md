@@ -1,20 +1,23 @@
-# Backend Engineer
+# AI Engineer
 
-*Draft. The candidate rewrites this before submission.*
-
-We are looking for a backend engineer to build and run the services behind our web products.
+We are looking for an AI engineer to research, build and run applications based on large language models (LLMs).
 
 **You will**
-- Design and maintain REST APIs and the databases behind them
-- Improve the speed and reliability of existing services
-- Review code and work closely with frontend and data colleagues
+- Research new LLM techniques and test whether they help our products
+- Build LLM applications such as AI agents, chatbots and automated workflows
+- Measure the quality, speed and cost of these applications, and improve them
+- Deploy the applications and keep them running
 
 **You need**
-- 3 or more years of professional backend experience
-- Strong skills in at least one of Python, Go or Java
-- Good knowledge of SQL, preferably PostgreSQL
-- Experience with Docker
+- 2 to 3 years of professional experience in AI, machine learning or software with LLMs
+- Strong Python, and experience building APIs, for example with FastAPI
+- Experience with LLM applications: prompting, retrieval-augmented generation (RAG) and tool calling
+- Experience with a framework such as LangChain or LangGraph
+- Good knowledge of SQL or a vector database
+- Experience with Git and Docker
 
 **Nice to have**
-- Kubernetes, message queues such as Kafka, or a cloud platform
-- Experience mentoring other engineers
+- Inference optimization, such as quantization, batching or caching
+- Running open models locally, for example with llama.cpp or vLLM
+- Fine-tuning models with PyTorch
+- Experience with a cloud platform and automated deployment
