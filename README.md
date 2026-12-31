@@ -107,7 +107,7 @@ docker run --rm -v "$PWD/data:/data" -v resume-store:/resume/.store resume-intel
 It always reads, indexes and answers everything again, in its own store. `--split dev` leaves the
 held-out resumes, and every question about them, unscored. Each answer and record is saved next to its
 label in `.store/eval/details.json`. With `--split dev` it took 57 minutes in Docker on the laptop CPU
-below, and 7 minutes on its GPU without Docker; the full set takes longer. Repeated runs on the GPU gave
+below, and 7 minutes on its GPU without Docker; the full set took 11 minutes on the GPU. Repeated runs on the GPU gave
 the same scores, but outputs depend slightly on the request before them. Set `REUSE_PROMPT=off` to compare two versions
 fairly. CPU and GPU word some answers differently, so compare scores only between runs on
 the same setup. No LLM judge is used; the rules are:

@@ -1,7 +1,7 @@
 # Experiments
 
-One change at a time, each on top of the one before. All runs except 11: `eval --split dev` on an RTX 4050 laptop
-GPU without Docker, Qwen3.5 4B, 2026-12-30. The held-out questions have not been scored. **The labels
+One change at a time, each on top of the one before. All runs except 11 and 12: `eval --split dev` on an RTX 4050 laptop
+GPU without Docker, Qwen3.5 4B, 2026-12-30. The held-out questions were scored only in run 12. **The labels
 are still drafts that no person has checked**, so these numbers are provisional.
 
 **Weakest part at the baseline:** questions about all candidates. Counting questions scored 0.2 and
@@ -245,3 +245,15 @@ engineer. Every earlier run used a backend engineer job.
 
 - The same five questions are wrong, and also q28 (adds someone who uses Power BI, "a similar tool") and q37 (picks Emi Tanaka, not Nadia Rahman).
 - Two answers are within the noise, so this does not show that OCR alone makes the answers worse.
+
+**The final run**, once, on the GPU, with `eval --labels labels/ --output metrics.json`: [12 Final, first set](12_final_first_set.json). The code,
+labels and data are those of run 10, and nothing was changed after it.
+
+| Part | Correct answers | Extraction F1 | Recall@5 | MRR | Citation accuracy | Refusals right |
+|---|---|---|---|---|---|---|
+| Held out | 12/15 | 0.954 | 0.861 | 0.778 | 0.932 | none asked |
+| Development | 46/51 | 0.980 | 0.932 | 0.914 | 0.860 | 9/9 |
+| All | 58/66 | 0.973 | 0.916 | 0.883 | 0.885 | 9/9 |
+
+- The development scores are the same as in run 10. Speed: 17.6 s per resume, 2.9 s per question, 10 min 36 s in total.
+- Wrong held-out answers: q24 and q32 (right for a reader, wrong under the rules) and q27 (misses two of seven people).
