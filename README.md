@@ -106,7 +106,7 @@ docker run --rm -v "$PWD/data:/data" -v resume-store:/resume/.store resume-intel
 
 It always reads, indexes and answers everything again, in its own store. `--split dev` leaves the
 held-out resumes, and every question about them, unscored. Each answer and record is saved next to its
-label in `.store/eval/details.json`. With `--split dev` it took 38 minutes in Docker on the laptop CPU
+label in `.store/eval/details.json`. With `--split dev` it took 57 minutes in Docker on the laptop CPU
 below, and 7 minutes on its GPU without Docker; the full set takes longer. Repeated runs on the GPU gave
 the same scores, but outputs depend slightly on the request before them. Set `REUSE_PROMPT=off` to compare two versions
 fairly. CPU and GPU word some answers differently, so compare scores only between runs on
@@ -131,13 +131,14 @@ are left.
 ## Cost and speed
 
 There is no cost per use. Measured in Docker on a laptop CPU (Intel Core 5 210H), offline, with
-11 short fictional files of one or two pages:
+the 20 fictional resumes in `data/resumes` and one broken PDF:
 
 | Step | Time |
 |---|---|
-| `extract`, 11 files (one of them broken) | 6 min 55 s, about 41 s per readable resume |
-| `index`, after `extract` | 15 s |
-| `ask`, 20 questions | 8 min 56 s, about 27 s per question |
+| `extract`, 21 files (one of them broken) | 17 min 38 s, about 53 s per readable resume |
+| `index`, after `extract` | 36 s |
+| `ask`, 8 questions | 5 min 50 s, about 44 s per question with start-up |
+| `eval --split dev`, 20 resumes and 60 questions | 57 min 19 s; 52 s per resume and 39 s per question, without start-up |
 
 Longer resumes take longer: a dense one-page resume took about 89 s on this CPU and 15 s on an
 RTX 4050 laptop GPU without Docker.

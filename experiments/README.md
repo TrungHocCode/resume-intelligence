@@ -1,6 +1,6 @@
 # Experiments
 
-One change at a time, each on top of the one before. All runs: `eval --split dev` on an RTX 4050 laptop
+One change at a time, each on top of the one before. All runs except 11: `eval --split dev` on an RTX 4050 laptop
 GPU without Docker, Qwen3.5 4B, 2026-12-30. The held-out questions have not been scored. **The labels
 are still drafts that no person has checked**, so these numbers are provisional.
 
@@ -236,3 +236,12 @@ engineer. Every earlier run used a backend engineer job.
   **The higher values come from the two new questions, not from a better system.** The same five questions stay wrong.
 - With the old questions, `REUSE_PROMPT=off` gave 44/51 and the same other scores as run 9, so that run repeats.
 - The labels of both new questions were written from the resumes before the system answered them.
+
+**The same version in Docker on the laptop CPU**, built from a fresh clone of `52321c1`, without internet, OCR instead of the vision model:
+
+| Set | Correct answers | Extraction F1 | Recall@5 | MRR | Citation accuracy | Refusals right | s per resume | s per question |
+|---|---|---|---|---|---|---|---|---|
+| [11 First set, CPU](11_docker_cpu_first_set.json) | 44/51 | 0.977 | 0.932 | 0.904 | 0.890 | 9/9 | 51.7 | 39.2 |
+
+- The same five questions are wrong, and also q28 (adds someone who uses Power BI, "a similar tool") and q37 (picks Emi Tanaka, not Nadia Rahman).
+- Two answers are within the noise, so this does not show that OCR alone makes the answers worse.

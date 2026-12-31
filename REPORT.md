@@ -88,10 +88,14 @@ python run.py eval --labels labels/finance --resumes data/finance --output metri
 **Repeating a run.** On the same setup, the scores repeat exactly. They do depend on llama.cpp's prompt reuse, which makes an
 output depend slightly on the request before it: with `REUSE_PROMPT=off` the first set scored 44 instead of 46
 (measured before the job description changed). **So a
-difference of two or three answers proves nothing.** On a CPU or in Docker, OCR replaces the vision model and scores will differ.
+difference of two or three answers proves nothing.**
 
-**Speed**, GPU: 17.2 s per resume and 3.0 s per question on the first set, 13.9 s and 2.4 s on finance. Docker on the laptop CPU, measured on 30 December with an
-older version: about 41 s per short resume and 27 s per question.
+**Docker on the laptop CPU, offline** (first set, OCR instead of the vision model): 44 of 51 correct, F1 0.977, Recall@5 0.932, MRR 0.904,
+citation accuracy 0.890, 9 of 9 correct refusals. The same five questions fail, and two more: q28 also names someone with a "similar" tool, and
+q37 picks Emi Tanaka for the job instead of Nadia Rahman.
+
+**Speed**, GPU: 17.2 s per resume and 3.0 s per question on the first set, 13.9 s and 2.4 s on finance. Docker on the laptop CPU:
+51.7 s per resume and 39.2 s per question.
 
 ## 5. Improvement experiments (Task 2)
 
@@ -164,7 +168,7 @@ not every statement, so 46 of 51 is an upper limit.
 
 - **Labels:** drafted and rechecked by AI, not by a person. The same author made the resumes, questions and system, so real resumes will probably score lower.
 - **Unseen data:** every question scored so far was available while the system was built, and some fixes came from it.
-- **Docker** uses OCR alone and was last tested before the changes to reading images. A GPU in Docker was not tested.
+- **Docker** uses OCR alone and is slow on a CPU. The "best candidate" answer changed between GPU and CPU, so a person must check it. A GPU in Docker was not tested.
 - **English only.** Without the vision model, Vietnamese accents are often lost ("Phm Qunh Như").
 - **Filters** cover nine fields. Questions without a number ("who knows X and Y") or with "not" go to search, which can miss or add people.
 - **Size:** with many more resumes, not all profiles fit in the prompt, so questions about everyone depend more on search.
