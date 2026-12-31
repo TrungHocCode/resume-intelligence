@@ -81,7 +81,8 @@ The choice between text layer and OCR is made **per page**, since one PDF can mi
 - Otherwise render the page and run OCR. Invisible text, left by some scanner software, does not
   count as visible because its quality is unknown.
 - JPG/PNG files are one page, number 1. Photo rotation metadata is applied first.
-- With a GPU, the vision part of the chat model reads scans and larger pictures inside PDFs, and OCR checks its numbers.
+- With a GPU, the vision part of the chat model reads scans and larger pictures inside PDFs. OCR checks its numbers and
+  gives the place of each line.
   A disagreement is shown in the extracted JSON and in the answer. Without a GPU, OCR reads alone.
 - Text blocks and OCR boxes both go through one reading-order function that detects columns.
 - A column must span at least 20% of the page, so right-aligned dates stay on their row. A narrower

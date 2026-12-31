@@ -417,3 +417,20 @@ def test_a_short_section_is_not_a_sidebar_of_its_dates():
         (60, 209, 201, "• Honors: Dean's List, six semesters"),
     ]
     assert [box.text for box in order_boxes(_rows(rows), 595)] == [row[3] for row in rows]
+
+
+def test_a_short_text_page_keeps_its_own_text(tmp_path, monkeypatch):
+    """Too short to trust without a look, but OCR that sees no more than the page itself adds only mistakes."""
+    monkeypatch.setattr(load, "ocr_boxes", lambda image: [Box(0, 0, 90, 10, "athon running")])
+    doc = fitz.open()
+    doc.new_page().insert_text((50, 60), "Marathon running")
+    doc.save(tmp_path / "short.pdf")
+    assert load_document(tmp_path / "short.pdf", tmp_path / "s") == [Page(1, "Marathon running", "text")]
+
+
+def test_a_column_of_only_dates_is_not_a_column():
+    jobs = [("Senior Accountant, Sampaguita Foods", "April 2019 - Present"), ("Audit Associate, Luna", "November 2015 - March 2019"),
+            ("BS Accountancy", "2011-2015")]
+    boxes = [box for i, (job, dates) in enumerate(jobs)
+             for box in (Box(100, 50 * i, 520, 50 * i + 20, job), Box(1000, 50 * i, 1300, 50 * i + 20, dates))]
+    assert load._boxes_to_text(order_boxes(boxes, 1400)).splitlines() == [" ".join(row) for row in jobs]

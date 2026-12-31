@@ -10,7 +10,7 @@ import src.answer as answer
 import src.load as load
 from src.index import Index, chunk_pages
 from src.llm import LLMError
-from src.load import Box, Page, load_document, number_doubts
+from src.load import Box, Page, load_document, number_doubts, on_rows
 
 
 @pytest.mark.parametrize("vlm, ocr, unsure, unread", [
@@ -66,6 +66,65 @@ def test_ocr_takes_over_when_the_vision_model_fails_or_leaves_most_out(ocr, scan
         return reply
     ocr("Ann Lee", "Welder at Acme since 2019")
     assert load_document(scan, tmp_path / "s", read) == [Page(1, "Ann Lee\nWelder at Acme since 2019", "ocr")]
+
+
+def test_the_vision_model_reads_a_page_in_which_ocr_finds_nothing(ocr, scan, tmp_path):
+    ocr()
+    assert load_document(scan, tmp_path / "s", lambda image: "Interests\nRunning since 2019") == [
+        Page(1, "Interests\nRunning since 2019", "vlm", ("2019",), ())]
+
+
+def test_ocr_reads_the_halves_of_a_page_in_which_it_finds_nothing(monkeypatch, scan, tmp_path):
+    """It overlooks a single short line on an otherwise empty page."""
+    monkeypatch.setattr(load, "ocr_boxes", lambda image: [] if image.height == 200 else [Box(0, 20, 90, 30, "Interests")])
+    assert load_document(scan, tmp_path / "s")[0].text.split() == ["Interests", "Interests"]
+
+
+def _row(y, *cells):
+    return [Box(x, y, x + 9 * len(text), y + 12, text) for x, text in cells]
+
+
+JOBS = [
+    *_row(0, (0, "Experience")),
+    *_row(20, (0, "Calder Finch"), (700, "New York, NY")), *_row(40, (0, "Associate"), (700, "Jul 2024- Present")),
+    *_row(60, (0, "Leads mergers in the healthcare")), *_row(80, (0, "sector.")),
+    *_row(100, (0, "Calder Finch"), (700, "New York, NY")), *_row(120, (0, "Analyst"), (700, "Jul 2021- Jun 2024")),
+    *_row(140, (0, "Built 14 m0dels.")),
+]
+
+
+def test_dates_the_vision_model_moved_go_back_to_their_row():
+    moved = """Experience
+
+Calder Finch
+Associate
+• Leads mergers in the healthcare sector.
+New York, NY
+Jul 2024 – Present
+Calder Finch
+Analyst
+• Built 14 models.
+New York, NY
+Jul 2021 – Jun 2024"""
+    assert on_rows(moved, JOBS, 1000).splitlines() == [
+        "Experience", "Calder Finch New York, NY", "Associate Jul 2024 – Present", "• Leads mergers in the healthcare sector.",
+        "Calder Finch New York, NY", "Analyst Jul 2021 – Jun 2024", "• Built 14 models."]
+
+
+def test_two_lines_that_ocr_joined_stay_in_order():
+    boxes = [*_row(0, (0, "Audit SeniorOct 2021-Present")), *_row(20, (0, "Leads audits."))]
+    assert on_rows("Audit Senior\nLeads audits.\nOct 2021 – Present", boxes, 1000) == "Audit Senior Oct 2021 – Present\nLeads audits."
+
+
+def test_a_line_ocr_did_not_see_stays_behind_the_line_before_it():
+    boxes = [*_row(0, (0, "Experience")), *_row(40, (0, "Welder at Acme Shipyard")), *_row(80, (0, "Education and training"))]
+    text = "Experience\nWelder at Acme Shipyard\nHà Nội\nEducation and training"
+    assert on_rows(text, boxes, 1000) == text
+
+
+@pytest.mark.parametrize("boxes", [[], _row(0, (0, "x7#q"), (300, "zzkk pp"))])
+def test_the_model_keeps_its_order_when_ocr_saw_something_else(boxes):
+    assert on_rows("Second line\nFirst line", boxes, 1000) == "Second line\nFirst line"
 
 
 def _pdf(tmp_path, *rects):

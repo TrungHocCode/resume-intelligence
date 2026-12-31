@@ -181,3 +181,27 @@ The rule was written after seeing 6 of these pages fail, so this is not a test o
 The answers did not really change: the gap is one, and the first set has no Vietnamese scans or poor images, where the change
 matters most. The first version checked only the quotes. In a trial chat it gave a wrong year without a warning, because the
 quote left the date out; the answer text is now checked too.
+
+## The same resumes as photos
+
+**Test:** `scripts/pdf_to_images.py` turns the 15 PDFs with text into images, so the same labels score both. "Photos" below are
+tilted, unevenly lit and shrunk to 1280 pixels, as a chat app does. They are simulated, not taken with a phone. Reuse off.
+
+**What it showed:** the vision model read nearly every word, but finance answers fell from 26 to 22. It wrote the dates and
+places at the right edge below the bullets of their job, next to the following job. 59 of 98 lines with a date were broken this
+way, and jobs were no longer cut into separate pieces. Two other instructions for the model did not help (59 still broken with
+one; the other was stopped before its last file and looked no better). A count of missing words cannot see this.
+
+**Change:** the model gives the words and OCR gives the place of each line on the page (`on_rows` in `src/load.py`). 5 of 98
+lines stay broken. Fixed on the way: a last page with one short line was lost without a warning, a column of only dates was put
+at the end (`resume_11`, `resume_18`), and short text pages were read by OCR although their own text was fine.
+
+| Correct answers | Original files | Photos, before | Photos, after | Photos, OCR only, after |
+|---|---|---|---|---|
+| Finance | [26/26](9_finance_original.json) | [22/26](9_finance_photos_before.json) | [25/26](9_finance_photos_after.json) | [21/26](9_finance_photos_ocr_only.json) |
+| First set | [44/51](9_first_set_original.json) | [46/51](9_first_set_photos_before.json) | [48/51](9_first_set_photos_after.json) | [45/51](9_first_set_photos_ocr_only.json) |
+
+"Before" already includes the fix for the lost page. Not better: on the original files of the first set the answers went from
+46 to 44 (q28, q37 and q69 wrong, q38 right), and field F1 on the photographed text resumes went from 0.982 to 0.958 (first set) and from
+0.983 to 0.971 (finance), about the values of the original PDFs. Differences of two or three answers are within what small
+changes in the prompt cause, so only the finance recovery has a cause that we traced.

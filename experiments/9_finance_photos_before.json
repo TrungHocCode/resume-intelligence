@@ -1,0 +1,467 @@
+{
+  "split": "all",
+  "models": {
+    "chat": "Qwen3.5-4B-Q4_K_M.gguf",
+    "embedding": "Qwen3-Embedding-0.6B-Q8_0.gguf",
+    "context_tokens": 8192
+  },
+  "labels": {
+    "resumes": 8,
+    "resumes_unchecked": 8,
+    "questions": 30,
+    "questions_unchecked": 30
+  },
+  "failures": {
+    "resumes": [],
+    "questions": []
+  },
+  "extraction": {
+    "all": {
+      "name": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "email": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "phone": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "education": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "other_subfields_correct": 0.775
+      },
+      "experience": {
+        "tp": 19,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "other_subfields_correct": 1.0
+      },
+      "skills": {
+        "tp": 64,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.9697,
+        "recall": 1.0,
+        "f1": 0.9846
+      },
+      "projects": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 1,
+        "precision": 0.875,
+        "recall": 0.875,
+        "f1": 0.875,
+        "other_subfields_correct": 1.0
+      },
+      "certifications": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "other_subfields_correct": 0.8667
+      },
+      "all_fields": {
+        "tp": 132,
+        "fp": 3,
+        "fn": 1,
+        "precision": 0.9778,
+        "recall": 0.9925,
+        "f1": 0.9851
+      }
+    },
+    "by_input_type": {
+      "scan": {
+        "name": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "email": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "phone": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "education": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "other_subfields_correct": 0.75
+        },
+        "experience": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "other_subfields_correct": 1.0
+        },
+        "skills": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "projects": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "other_subfields_correct": null
+        },
+        "certifications": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "other_subfields_correct": 1.0
+        },
+        "all_fields": {
+          "tp": 14,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "text": {
+        "name": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "email": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "phone": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "education": {
+          "tp": 9,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "other_subfields_correct": 0.7778
+        },
+        "experience": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "other_subfields_correct": 1.0
+        },
+        "skills": {
+          "tp": 57,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.9661,
+          "recall": 1.0,
+          "f1": 0.9828
+        },
+        "projects": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.875,
+          "recall": 0.875,
+          "f1": 0.875,
+          "other_subfields_correct": 1.0
+        },
+        "certifications": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "other_subfields_correct": 0.8462
+        },
+        "all_fields": {
+          "tp": 118,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.9752,
+          "recall": 0.9916,
+          "f1": 0.9833
+        }
+      }
+    },
+    "by_split": {
+      "dev": {
+        "name": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "email": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "phone": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "education": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "other_subfields_correct": 0.775
+        },
+        "experience": {
+          "tp": 19,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "other_subfields_correct": 1.0
+        },
+        "skills": {
+          "tp": 64,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.9697,
+          "recall": 1.0,
+          "f1": 0.9846
+        },
+        "projects": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.875,
+          "recall": 0.875,
+          "f1": 0.875,
+          "other_subfields_correct": 1.0
+        },
+        "certifications": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "other_subfields_correct": 0.8667
+        },
+        "all_fields": {
+          "tp": 132,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.9778,
+          "recall": 0.9925,
+          "f1": 0.9851
+        }
+      }
+    }
+  },
+  "retrieval": {
+    "all": {
+      "questions": 26,
+      "evidence_found": 1.0,
+      "evidence_questions": 4,
+      "words_sent": 815.75,
+      "system": {
+        "recall@1": 0.734,
+        "recall@3": 0.9071,
+        "recall@5": 0.9808,
+        "mrr": 0.9051
+      },
+      "vector_only": {
+        "recall@1": 0.7147,
+        "recall@3": 0.859,
+        "recall@5": 0.9519,
+        "mrr": 0.8814
+      }
+    },
+    "by_split": {
+      "dev": {
+        "questions": 26,
+        "evidence_found": 1.0,
+        "evidence_questions": 4,
+        "words_sent": 815.75,
+        "system": {
+          "recall@1": 0.734,
+          "recall@3": 0.9071,
+          "recall@5": 0.9808,
+          "mrr": 0.9051
+        },
+        "vector_only": {
+          "recall@1": 0.7147,
+          "recall@3": 0.859,
+          "recall@5": 0.9519,
+          "mrr": 0.8814
+        }
+      }
+    }
+  },
+  "qa": {
+    "all": {
+      "answerable_questions": 26,
+      "answer_correctness": 0.8462,
+      "citations": 34,
+      "citation_accuracy": 0.9706,
+      "citation_accuracy_per_question": 0.9783,
+      "unanswerable_questions": 4,
+      "correct_refusal_rate": 1.0,
+      "wrong_refusal_rate": 0.1154
+    },
+    "by_type": {
+      "comparison": {
+        "answerable_questions": 2,
+        "answer_correctness": 1.0,
+        "citations": 3,
+        "citation_accuracy": 1.0,
+        "citation_accuracy_per_question": 1.0,
+        "unanswerable_questions": 0,
+        "correct_refusal_rate": null,
+        "wrong_refusal_rate": 0.0
+      },
+      "count": {
+        "answerable_questions": 4,
+        "answer_correctness": 1.0,
+        "citations": 11,
+        "citation_accuracy": 1.0,
+        "citation_accuracy_per_question": 1.0,
+        "unanswerable_questions": 0,
+        "correct_refusal_rate": null,
+        "wrong_refusal_rate": 0.0
+      },
+      "multi": {
+        "answerable_questions": 11,
+        "answer_correctness": 0.8182,
+        "citations": 13,
+        "citation_accuracy": 0.9231,
+        "citation_accuracy_per_question": 0.95,
+        "unanswerable_questions": 0,
+        "correct_refusal_rate": null,
+        "wrong_refusal_rate": 0.0909
+      },
+      "single": {
+        "answerable_questions": 9,
+        "answer_correctness": 0.7778,
+        "citations": 7,
+        "citation_accuracy": 1.0,
+        "citation_accuracy_per_question": 1.0,
+        "unanswerable_questions": 0,
+        "correct_refusal_rate": null,
+        "wrong_refusal_rate": 0.2222
+      },
+      "unanswerable": {
+        "answerable_questions": 0,
+        "answer_correctness": null,
+        "citations": 0,
+        "citation_accuracy": null,
+        "citation_accuracy_per_question": null,
+        "unanswerable_questions": 4,
+        "correct_refusal_rate": 1.0,
+        "wrong_refusal_rate": null
+      }
+    },
+    "by_split": {
+      "dev": {
+        "answerable_questions": 26,
+        "answer_correctness": 0.8462,
+        "citations": 34,
+        "citation_accuracy": 0.9706,
+        "citation_accuracy_per_question": 0.9783,
+        "unanswerable_questions": 4,
+        "correct_refusal_rate": 1.0,
+        "wrong_refusal_rate": 0.1154
+      }
+    }
+  },
+  "seconds": {
+    "extract_per_resume": {
+      "count": 8,
+      "mean": 28.1,
+      "median": 27.37,
+      "max": 44.36
+    },
+    "index_after_extract": 15.56,
+    "ask_per_question": {
+      "count": 30,
+      "mean": 2.84,
+      "median": 3.06,
+      "max": 4.68
+    }
+  }
+}

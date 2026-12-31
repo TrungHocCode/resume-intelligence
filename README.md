@@ -88,7 +88,8 @@ absence ("None of the 20 resumes match"). Years of work are counted up to today.
 | Scans and pictures, with a GPU only | [Image part of Qwen3.5 4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) (`mmproj-F16.gguf`, saved as `Qwen3.5-4B-mmproj-F16.gguf`) | 0.7 GB | Apache 2.0 |
 | OCR | PP-OCRv6 small, inside the `rapidocr` package | 0.03 GB | Apache 2.0 |
 
-**Scans and pictures inside PDFs.** With a GPU, the 4B model reads the image and OCR checks its numbers. The model is far
+**Scans and pictures inside PDFs.** With a GPU, the 4B model reads the image and OCR checks its numbers. OCR also gives the place of each
+line, because the model tends to move dates away from their job. The model is far
 better at accents, but it can write a wrong year that looks right. When the two disagree, `extract` names the numbers
 (`source.numbers_to_check` in the JSON) and an answer that uses one ends with "Check the original". Single digits and wrong words
 are not checked. Without a GPU, with the 0.8B model, or in Docker, OCR reads alone and Vietnamese accents are often lost.

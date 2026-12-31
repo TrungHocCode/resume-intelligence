@@ -14,6 +14,7 @@ from typing import Callable
 import fitz
 import numpy as np
 from PIL import Image, ImageOps
+from rapidfuzz import fuzz
 
 from src.llm import LLMError
 
@@ -55,7 +56,7 @@ class LoadError(Exception):
 
 _OCR_ENGINE = None
 _SPACES = {9, 10, 13, 32, 160}
-READER = 4  # raise it when the text read from a file changes, so that saved pages are read again
+READER = 5  # raise it when the text read from a file changes, so that saved pages are read again
 # In font heights. LaTeX writes no space characters: its words are about 0.28 apart, 0.2 in a tight
 # line. The letters of a spaced-out heading are about 0.1 apart.
 _WORD_GAP = 0.17
@@ -177,6 +178,8 @@ def _vertical_split(
             continue
         left_width, right_width = _x_extent(left), _x_extent(right)
         side, main = (left, right) if left_width < right_width else (right, left)
+        if all(re.search(r"\b(19|20)\d\d\b", box.text) for box in side):
+            continue  # only dates, which belong to the rows beside them
         narrow = min(left_width, right_width) < 0.2 * region_width
         if _is_sidebar(side, main) if narrow else rank == 0:
             return left, right, left_width, right_width
@@ -370,16 +373,71 @@ def _words(text: str) -> list[str]:
 ReadImage = Callable[[Image.Image], str]
 
 
-def _read_image(image: Image.Image, read_image: ReadImage | None, number: int) -> Page:
+def _letters(text: str) -> str:
+    return re.sub(r"[\W_]", "", strip_accents(text))
+
+
+def _find_box(line: str, boxes: list[tuple[Box, str]]) -> int | None:
+    """The first box that holds the line, or else one that shares its beginning: either can hold more than the other."""
+    whole = [fuzz.ratio(line, letters) for _, letters in boxes]
+    if whole and max(whole) >= 85:
+        return whole.index(max(whole))
+    size = [min(len(line), len(letters)) for _, letters in boxes]
+    start = [fuzz.ratio(line[:n], letters[:n]) if n >= 4 else 0 for n, (_, letters) in zip(size, boxes)]
+    return start.index(max(start)) if start and max(start) >= 85 else None
+
+
+def on_rows(text: str, boxes: list[Box], width: float) -> str:
+    """The vision model's lines in the order of the page. It tends to move the dates at the right edge
+    below the job they belong to, while OCR knows the place of every line."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    free = [(box, _letters(box.text)) for box in order_boxes(boxes, width) if _letters(box.text)]
+    placed: list[Box] = []
+    unseen = 0
+    for line in lines:
+        rest, parts = _letters(line), []
+        while rest and (at := _find_box(rest, free)) is not None:
+            box, letters = free.pop(at)
+            parts.append(box)
+            if len(letters) > len(rest) + 3:  # the box goes on with another line
+                cut = box.x0 + (box.x1 - box.x0) * len(rest) / len(letters)
+                parts[-1] = Box(box.x0, box.y0, cut, box.y1, "")
+                free.insert(at, (Box(cut, box.y0, box.x1, box.y1, ""), letters[len(rest):]))
+            rest = rest[len(letters):]
+        if parts:
+            first = parts[0]
+            placed.append(Box(min(b.x0 for b in parts), first.y0, max(b.x1 for b in parts), first.y1, line))
+        else:
+            unseen += len(line)
+            last = placed[-1] if placed else Box(0, 0, 1, 0, "")
+            placed.append(Box(last.x0, last.y1 + 0.1, last.x1, last.y1 + 0.2, line))
+    if unseen > 0.3 * sum(map(len, lines)):
+        return text
+    return _boxes_to_text(order_boxes(placed, width))
+
+
+def _page_boxes(image: Image.Image, whole_page: bool) -> list[Box]:
+    boxes = ocr_boxes(image)
+    if boxes or not whole_page:
+        return boxes
+    # OCR can overlook a single short line on an empty page, but not on half of it.
+    middle = image.height // 2
+    upper, lower = (ocr_boxes(image.crop((0, top, image.width, end))) for top, end in ((0, middle), (middle, image.height)))
+    return upper + [Box(b.x0, b.y0 + middle, b.x1, b.y1 + middle, b.text) for b in lower]
+
+
+def _read_image(image: Image.Image, read_image: ReadImage | None, number: int, whole_page: bool = True) -> Page:
     """The vision model reads better, above all accents, but its mistakes look right. So OCR checks its numbers."""
-    ocr = _boxes_to_text(order_boxes(ocr_boxes(image), float(image.width)))
-    if read_image and _words(ocr):  # a photo or an empty page has nothing to read
+    boxes = _page_boxes(image, whole_page)
+    ocr = _boxes_to_text(order_boxes(boxes, float(image.width)))
+    if read_image and (whole_page or _words(ocr)):  # most pictures inside a page are photos and logos
         try:
             text = read_image(image)
         except LLMError as exc:
             print(f"  warning: the vision model could not read an image, OCR is used: {exc}", file=sys.stderr)
             text = ""
-        if len(text.split()) >= len(ocr.split()) / 2:
+        if text and len(text.split()) >= len(ocr.split()) / 2:
+            text = on_rows(text, boxes, float(image.width))
             return Page(number, text, "vlm", tuple(number_doubts(text, ocr)), tuple(number_doubts(ocr, text)))
     return Page(number, ocr, "ocr")
 
@@ -400,7 +458,7 @@ def _pictures(page: fitz.Page, boxes: list[Box]) -> list[Image.Image]:
 
 def _add_pictures(page: Page, pictures: list[Image.Image], read_image: ReadImage | None) -> Page:
     for picture in pictures:
-        read = _read_image(picture, read_image, page.number)
+        read = _read_image(picture, read_image, page.number, whole_page=False)
         if len(_words(read.text)) < 2:
             continue
         page = Page(
@@ -439,8 +497,9 @@ def _load_pdf(path: Path, read_image: ReadImage | None = None) -> tuple[list[Pag
                 )
                 images = True
                 read = _read_image(image, read_image, index + 1)
-                if not read.text:
-                    read = Page(index + 1, _boxes_to_text(order_boxes(boxes, float(page.cropbox.width))), "ocr")
+                own = _boxes_to_text(order_boxes(boxes, float(page.cropbox.width)))
+                if own and len(read.text.split()) <= len(own.split()):  # a short last page, not a scan
+                    read = Page(index + 1, own, "text")
                 pages.append(read)
         return pages, images
     except LoadError:
