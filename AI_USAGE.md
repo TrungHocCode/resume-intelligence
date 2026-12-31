@@ -53,8 +53,8 @@ end, showed it at once.
 
 ## What AI did not replace
 
-The labels were drafted by Claude and compared with the resumes by Claude again. That is not an independent check, so the
-evaluation still warns that no person has checked them.
+The labels were drafted by Claude and compared with the resumes by Claude again. That is not an independent check, so I
+checked a random sample myself: 3 resumes and 10 questions, all correct. The evaluation still warns that the other labels are unchecked.
 
 ## What I learned
 

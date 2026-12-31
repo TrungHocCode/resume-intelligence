@@ -1,7 +1,7 @@
 # Report: Resume Intelligence System
 
 > **Status, 2026-12-31: final scores.** Four resumes and the 15 questions about them were held out and scored once, at the end. Nothing was
-> changed afterwards. No person has checked the labels (section 3).
+> changed afterwards. I checked a random sample of the labels; the rest were checked only by AI (section 3).
 
 ## 1. Architecture
 
@@ -48,8 +48,9 @@ columns. Scans and photos are simulated (tilt, blur, noise, shadow, JPEG); none 
 two people with the same name, a missing phone, a student without a job and an email broken over two lines.
 
 **Labeled:** Claude drafted the labels from the rendered pages, not from the system's output. It later compared all 23 labeled resumes
-and 105 questions with the source texts and corrected one ambiguous question. This is a second look by the same AI,
-**not an independent check**: every label still says `"checked": false`. The rules are in [data/README.md](data/README.md).
+and 105 questions with the source texts and corrected one ambiguous question. That is a second look by the same AI,
+not an independent check. **I then checked a random sample** of 3 resumes and 10 questions, with each resume next to its label, and found no mistake. These
+13 say `"checked": true`; **the other 20 resumes and 95 questions were not checked by a person**. The rules are in [data/README.md](data/README.md).
 
 ## 4. Evaluation
 
@@ -168,7 +169,7 @@ person second) are right for a reader, but they stay counted as wrong.
 
 ## 7. Limitations
 
-- **Labels:** drafted and rechecked by AI, not by a person. The same author made the resumes, questions and system, so real resumes will probably score lower.
+- **Labels:** drafted and rechecked by AI. I checked only a small sample (3 of 23 resumes, 10 of 105 questions). The same author made the resumes, questions and system, so real resumes will probably score lower.
 - **Held-out data** is small and has the same author and style as the rest. A few questions typed by hand while testing touched the same resumes, but no
   held-out question was scored before the final run.
 - **Docker** uses OCR alone and is slow on a CPU. The "best candidate" answer changed between GPU and CPU, so a person must check it. A GPU in Docker was not tested.

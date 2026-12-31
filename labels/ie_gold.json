@@ -2,7 +2,7 @@
   "resume_01": {
     "split": "dev",
     "input_type": "text",
-    "checked": false,
+    "checked": true,
     "fields": {
       "name": "Nguyễn Minh Anh",
       "email": "minhanh.nguyen@example.com",
@@ -558,7 +558,7 @@
   "resume_11": {
     "split": "test",
     "input_type": "scan",
-    "checked": false,
+    "checked": true,
     "fields": {
       "name": "Karim Haddad",
       "email": "karim.haddad@example.com",
@@ -922,7 +922,7 @@
   "resume_20": {
     "split": "dev",
     "input_type": "image",
-    "checked": false,
+    "checked": true,
     "fields": {
       "name": "Tom Becker",
       "email": "tom.becker@example.com",

@@ -1,8 +1,8 @@
 # Experiments
 
 One change at a time, each on top of the one before. All runs except 11 and 12: `eval --split dev` on an RTX 4050 laptop
-GPU without Docker, Qwen3.5 4B, 2026-12-30. The held-out questions were scored only in run 12. **The labels
-are still drafts that no person has checked**, so these numbers are provisional.
+GPU without Docker, Qwen3.5 4B, 2026-12-30. The held-out questions were scored only in run 12. **Most labels
+are drafts that no person has checked** (3 resumes and 10 questions were, after the last run), so these numbers are provisional.
 
 **Weakest part at the baseline:** questions about all candidates. Counting questions scored 0.2 and
 multi-candidate ones 0.5, against 0.94 for questions about one named candidate.

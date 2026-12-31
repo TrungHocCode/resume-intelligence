@@ -32,12 +32,13 @@ English with Vietnamese names. They are used only to compare OCR with a vision m
 - `labels/qa_gold.jsonl`: 75 questions: 20 single-candidate, 31 multi-candidate, 8 counting, 5 comparison, 2 job-fit
   and 9 that cannot be answered. Questions q45 to q75 were drafted after seeing the system fail on similar ones.
 
-**Status: drafted by Claude from the rendered pages, not yet checked by a person.** Each label has
+**Status: drafted by Claude from the rendered pages, a random sample checked by a person.** Each label has
 `"checked": false` until a person compares it with the resume. On 2026-12-31 Claude compared all 23 labeled resumes and 105
 questions, finance set included, with the text the resumes were printed from. One question changed: q75 asked who has written
 "a book", which Sofia Costa's photo guide could be, and now asks about "a novel". Later the same day the
 job description changed to an AI engineer, so Claude wrote new labels for q37 and q38 from the resumes, before the system answered them. This is a second look by the same AI that
-drafted the labels, not an independent check. `python scripts/label_sheet.py` writes
+drafted the labels, not an independent check. After that, the author of this project checked 3 random resumes (01, 11, 20) and 10 random
+questions (q04, q11, q17, q32, q38, q48, q55, q63, q73, q75) and found no mistake. The rest is unchecked. `python scripts/label_sheet.py` writes
 `.store/label_check.html`, which shows each resume next to its labels. The system's own output was
 not used. `tests/test_labels.py` checks that every label value is in the resume's text.
 
