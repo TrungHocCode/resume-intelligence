@@ -33,7 +33,10 @@ English with Vietnamese names. They are used only to compare OCR with a vision m
   and 9 that cannot be answered. Questions q45 to q75 were drafted after seeing the system fail on similar ones.
 
 **Status: drafted by Claude from the rendered pages, not yet checked by a person.** Each label has
-`"checked": false` until someone compares it with the resume. `python scripts/label_sheet.py` writes
+`"checked": false` until a person compares it with the resume. On 2026-12-31 Claude compared all 23 labeled resumes and 105
+questions, finance set included, with the text the resumes were printed from. One question changed: q75 asked who has written
+"a book", which Sofia Costa's photo guide could be, and now asks about "a novel". This is a second look by the same AI that
+drafted the labels, not an independent check. `python scripts/label_sheet.py` writes
 `.store/label_check.html`, which shows each resume next to its labels. The system's own output was
 not used. `tests/test_labels.py` checks that every label value is in the resume's text.
 
