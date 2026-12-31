@@ -15,6 +15,22 @@ multi-candidate ones 0.5, against 0.94 for questions about one named candidate.
 
 Every run is free: all models are local.
 
+**Which code made which run.** Check out the commit, then run `eval --split dev` (add `--labels labels/finance --resumes data/finance`
+for finance). "Reuse off" runs before `REUSE_PROMPT` existed used a small script that sent the same setting.
+
+| Runs | Commit with the code |
+|---|---|
+| 0 | `b8bf5c4`, with the questions of `4dfca96` |
+| 1 | `4dfca96` |
+| 2 | `ec7788b` |
+| 3 | `ec7788b`, with the questions of `a6219ab` |
+| 4 | `a6219ab` (4b changes the number of pieces to 5) |
+| 5 to 5g | "Before": `6e34ac6` with the finance files of `6b3ef83`. "After": `6b3ef83`. 5b is a step between them that was not committed alone |
+| 6 | `187a0ca` |
+| 8 | `d9db7eb` |
+| 9 | "After" and "original": `3b629ef`. "Before" is a step before it that was not committed alone |
+| 10 | The commit that adds the file |
+
 **1. Keyword search.** BM25 ranking merged with the vector ranking by reciprocal rank fusion. The
 vectors ranked the only text with a GPA 16th of 23, so the model never saw it. An exact word now lifts it.
 
@@ -205,3 +221,16 @@ at the end (`resume_11`, `resume_18`), and short text pages were read by OCR alt
 46 to 44 (q28, q37 and q69 wrong, q38 right), and field F1 on the photographed text resumes went from 0.982 to 0.958 (first set) and from
 0.983 to 0.971 (finance), about the values of the original PDFs. Differences of two or three answers are within what small
 changes in the prompt cause, so only the finance recovery has a cause that we traced.
+
+## The current version
+
+These are the numbers in the report: the normal command with default settings, on 2026-12-31.
+
+| Set | Correct answers | Extraction F1 | Recall@5 | MRR | Citation accuracy | Refusals right |
+|---|---|---|---|---|---|---|
+| [10 First set](10_current_first_set.json) | 46/51 | 0.980 | 0.913 | 0.896 | 0.781 | 9/9 |
+| [10 Finance](10_current_finance.json) | 26/26 | 0.974 | 0.981 | 0.897 | 1.000 | 4/4 |
+
+- **Do not use the times in these two files.** A game was running on the same GPU, so they are up to five times too long. The report takes its times
+  from [9, first set](9_first_set_original.json), which ran before the game.
+- `REUSE_PROMPT=off` gives 44/51 and every other score exactly as in run 9, so that run repeats.

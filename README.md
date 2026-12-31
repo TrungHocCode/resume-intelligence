@@ -108,7 +108,8 @@ It always reads, indexes and answers everything again, in its own store. `--spli
 held-out resumes, and every question about them, unscored. Each answer and record is saved next to its
 label in `.store/eval/details.json`. With `--split dev` it took 38 minutes in Docker on the laptop CPU
 below, and 7 minutes on its GPU without Docker; the full set takes longer. Repeated runs on the GPU gave
-the same scores, but CPU and GPU word some answers differently, so compare scores only between runs on
+the same scores, but outputs depend slightly on the request before them. Set `REUSE_PROMPT=off` to compare two versions
+fairly. CPU and GPU word some answers differently, so compare scores only between runs on
 the same setup. No LLM judge is used; the rules are:
 
 | Metric | How it is computed |
@@ -150,6 +151,8 @@ docker run --rm resume-intelligence python -m pytest -m model   # with the real 
 
 ## More
 
+- [Report](REPORT.md): results, experiments, failures and limits
+- [How AI was used](AI_USAGE.md)
 - [Design](docs/superpowers/specs/2026-12-29-resume-intelligence-design.md)
 - [Experiments](experiments/README.md)
 - [Model speed check](docs/speed-check.md)

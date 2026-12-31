@@ -120,6 +120,7 @@ class LLM:
             ],
             "temperature": 0,
             "seed": 0,
+            "cache_prompt": os.environ.get("REUSE_PROMPT") != "off",
             "chat_template_kwargs": {"enable_thinking": False},
             "response_format": {
                 "type": "json_schema",

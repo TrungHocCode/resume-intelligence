@@ -60,6 +60,15 @@ def test_chat_json_returns_dict(stub):
     assert body["response_format"]["json_schema"]["schema"] == SCHEMA
 
 
+@pytest.mark.parametrize("value, sent", [("", True), ("off", False)])
+def test_prompt_reuse_can_be_switched_off(stub, monkeypatch, value, sent):
+    monkeypatch.setenv("REUSE_PROMPT", value)
+    stub.replies = [chat_reply("{}")]
+    with LLM() as llm:
+        llm.chat_json("s", "u", SCHEMA, 100)
+    assert stub.requests[0][1]["cache_prompt"] is sent
+
+
 def test_truncated_json_is_retried_with_more_room(stub):
     stub.replies = [chat_reply('{"name": "Ma', "length"), chat_reply('{"name": "Maya"}')]
     with LLM() as llm:
